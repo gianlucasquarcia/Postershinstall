@@ -9,10 +9,12 @@ set -euo pipefail
 
 # Print "uri<TAB>suites<TAB>components<TAB>signed-by-path" for every enabled deb source.
 _apt_source_definitions() {
+    local exclude_own="${1:-0}"
     local file=""
 
     for file in "$APT_SOURCES_DIR"/*.sources "$APT_SOURCES_DIR"/*.list; do
         [[ -f "$file" && -r "$file" ]] || continue
+        [[ "$exclude_own" == 1 && "${file##*/}" == postershinstall-* ]] && continue
         case "$file" in
             *.sources)
                 awk '
@@ -91,6 +93,17 @@ _apt_repo_entries() {
     done < "$urls_file"
 }
 
+# Adding a second definition with a different Signed-By makes APT fail with a conflict.
+_apt_repo_defined_elsewhere() {
+    local wanted="${1%/}"
+    local uri="" rest=""
+
+    while IFS=$'\t' read -r uri rest; do
+        [[ "${uri%/}" == "$wanted" ]] && return 0
+    done < <(_apt_source_definitions 1)
+    return 1
+}
+
 # Add the third-party repositories in $1. Sets APT_REPOS_CHANGED=1 when sources change.
 install_apt_repos() {
     local repos_file="$1"
@@ -113,6 +126,11 @@ install_apt_repos() {
         slug="$(printf '%s' "${uri#*://}" | tr -c 'A-Za-z0-9\n' '-' | sed 's/-*$//')"
         key_path="$APT_KEYRINGS_DIR/postershinstall-$slug.$ext"
         source_path="$APT_SOURCES_DIR/postershinstall-$slug.sources"
+
+        if _apt_repo_defined_elsewhere "$uri"; then
+            log_already "APT repository is already configured by another source file: $uri"
+            continue
+        fi
 
         tmp_dir="$(mktemp -d "${TMPDIR:-/tmp}/postershinstall-repo.XXXXXX")"
         if ! printf '%s' "$key" | base64 -d > "$tmp_dir/key" 2>/dev/null || [[ ! -s "$tmp_dir/key" ]]; then

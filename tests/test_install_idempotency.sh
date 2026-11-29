@@ -296,6 +296,14 @@ grep -qx "Signed-By: $APT_KEYRINGS_DIR/postershinstall-download-docker-com-linux
 [[ "$(cat "$APT_KEYRINGS_DIR/postershinstall-download-docker-com-linux-ubuntu.asc")" == fake-keyring ]]
 MOCK_APT_MISSING=thirdparty "$ROOT/postershinstall" install --manifest-dir "$unavailable_dir" --skip-update --add-repos --no-color >"$tmp_dir/repos-rerun.log" 2>&1
 grep -q 'APT repository is already configured' "$tmp_dir/repos-rerun.log"
+mkdir -p -- "$tmp_dir/other.d"
+printf 'Types: deb\nURIs: https://download.docker.com/linux/ubuntu/\nSuites: resolute\nComponents: stable\nSigned-By: /elsewhere.gpg\n' > "$tmp_dir/other.d/docker.sources"
+rm -r -- "$APT_SOURCES_DIR" "$APT_KEYRINGS_DIR"
+mkdir -p -- "$APT_SOURCES_DIR"
+cp "$tmp_dir/other.d/docker.sources" "$APT_SOURCES_DIR/docker.sources"
+MOCK_APT_MISSING=thirdparty "$ROOT/postershinstall" install --manifest-dir "$unavailable_dir" --skip-update --add-repos --no-color >"$tmp_dir/repos-other.log" 2>&1
+grep -q 'already configured by another source file' "$tmp_dir/repos-other.log"
+[[ ! -e "$APT_SOURCES_DIR/postershinstall-download-docker-com-linux-ubuntu.sources" ]]
 printf '%s\n' 'http://bad.example/x|suite|comp|gpg|!!!' > "$unavailable_dir/apt-repos.list"
 MOCK_APT_MISSING=thirdparty "$ROOT/postershinstall" install --manifest-dir "$unavailable_dir" --skip-update --add-repos --no-color >"$tmp_dir/repos-bad.log" 2>&1
 grep -q 'malformed APT repository' "$tmp_dir/repos-bad.log"
