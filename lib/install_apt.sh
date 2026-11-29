@@ -27,6 +27,9 @@ install_apt() {
     local package=""
     local has_entries=0
     local repos_hint=""
+    local add_hint="; use --add-repos to configure them"
+
+    [[ "${ADD_REPOS:-0}" != 1 ]] || add_hint=""
 
     if [[ -n "$repos_file" && -s "$repos_file" ]]; then
         repos_hint="$(cut -d'|' -f1 "$repos_file" | paste -sd' ' -)"
@@ -78,7 +81,7 @@ install_apt() {
 
         if ! _apt_run env DEBIAN_FRONTEND=noninteractive apt-get install -y "$package"; then
             if _apt_unavailable "$package"; then
-                log_warn "APT package has no installation candidate on this system; skipping: $package${repos_hint:+ (source repositories recorded in apt-repos.list: $repos_hint; use --add-repos to configure them)}"
+                log_warn "APT package has no installation candidate on this system; skipping: $package${repos_hint:+ (source repositories recorded in apt-repos.list: $repos_hint${add_hint})}"
                 continue
             fi
             log_error "APT installation failed for required package: $package"
