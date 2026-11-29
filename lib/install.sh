@@ -78,6 +78,8 @@ install_run() {
     done < "$temp_dir/snap-classic.list"
 
     if ! install_apt "$temp_dir/apt.list" "$SKIP_UPDATE" "$temp_dir/apt-repos.list"; then
+        log_recap
+        log_info "Run aborted after a critical APT failure; remaining items were not attempted."
         log_summary
         _install_cleanup "$temp_dir"
         return 1
@@ -90,6 +92,7 @@ install_run() {
         strict_failure=1
     fi
 
+    log_recap
     log_summary
     _install_cleanup "$temp_dir"
     [[ "$strict_failure" == 0 ]]

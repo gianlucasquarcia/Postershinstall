@@ -287,6 +287,11 @@ if MOCK_APT_MISSING=thirdparty "$ROOT/postershinstall" install --manifest-dir "$
     exit 1
 fi
 
+MOCK_APT_MISSING=thirdparty "$ROOT/postershinstall" install --manifest-dir "$unavailable_dir" --skip-update --no-color >"$tmp_dir/recap.log" 2>&1
+grep -q 'Recap of requested items' "$tmp_dir/recap.log"
+grep -q 'Skipped (1):' "$tmp_dir/recap.log"
+grep -q '\[APT\] thirdparty - no installation candidate' "$tmp_dir/recap.log"
+grep -q 'Already present (1):' "$tmp_dir/recap.log"
 export APT_SOURCES_DIR="$tmp_dir/sources.list.d" APT_KEYRINGS_DIR="$tmp_dir/keyrings"
 "$ROOT/postershinstall" install --manifest-dir "$unavailable_dir" --skip-update --add-repos --dry-run --no-color >/dev/null 2>&1
 [[ ! -e "$APT_SOURCES_DIR" && ! -e "$APT_KEYRINGS_DIR" ]]

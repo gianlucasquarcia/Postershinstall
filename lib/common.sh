@@ -12,6 +12,59 @@ set -euo pipefail
 : "${RUN_FAILED:=0}"
 : "${RUN_PLANNED:=0}"
 
+RECAP_ITEMS=()
+
+# recap_add STATUS ECOSYSTEM ITEM REASON
+recap_add() {
+    RECAP_ITEMS+=("$1"$'\t'"$2"$'\t'"$3"$'\t'"$4")
+}
+
+# Log a per-item skip and record it for the recap.
+skip_entries() {
+    local ecosystem="$1"
+    local label="$2"
+    local entries_file="$3"
+    local reason="$4"
+    local item=""
+
+    while IFS= read -r item || [[ -n "$item" ]]; do
+        [[ -n "$item" ]] || continue
+        log_skip "$label skipped: $item"
+        recap_add SKIPPED "$ecosystem" "$item" "$reason"
+    done < "$entries_file"
+}
+
+log_recap() {
+    local status=""
+    local title=""
+    local count=0
+    local row="" row_status="" ecosystem="" item="" reason=""
+
+    ((${#RECAP_ITEMS[@]} > 0)) || return 0
+    log_info "Recap of requested items:"
+    for status in INSTALLED PLANNED FAILED SKIPPED ALREADY; do
+        case "$status" in
+            INSTALLED) title="Installed / enabled" ;;
+            PLANNED) title="Planned (dry-run)" ;;
+            FAILED) title="Failed" ;;
+            SKIPPED) title="Skipped" ;;
+            ALREADY) title="Already present" ;;
+        esac
+        count=0
+        for row in "${RECAP_ITEMS[@]}"; do
+            IFS=$'\t' read -r row_status ecosystem item reason <<< "$row"
+            [[ "$row_status" == "$status" ]] && count=$((count + 1))
+        done
+        ((count > 0)) || continue
+        log_info "  $title ($count):"
+        for row in "${RECAP_ITEMS[@]}"; do
+            IFS=$'\t' read -r row_status ecosystem item reason <<< "$row"
+            [[ "$row_status" == "$status" ]] || continue
+            log_info "    [$ecosystem] $item - $reason"
+        done
+    done
+}
+
 _timestamp() {
     date '+%Y-%m-%dT%H:%M:%S%z'
 }

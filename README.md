@@ -187,6 +187,13 @@ extension failures are warnings. By default, the utility continues with other
 safe work and summarizes the outcome. Use `--strict` to receive a non-zero
 result if any requested non-critical work was skipped or warned about.
 
+After every `install` run, a recap lists each requested item grouped as
+Installed/enabled, Planned (dry-run), Failed, Skipped, or Already present, with
+its ecosystem and the reason (for example, `[APT] docker-desktop - no
+installation candidate in the configured repositories` or `[GNOME] x@y - No
+active GNOME desktop session is available`). The recap is printed before the
+final summary line, including when the run aborts on a critical APT failure.
+
 APT update and package installation failures are critical, except that a package
 with no installation candidate on the target system (for example, one from a
 third-party repository that is not configured) is reported with a `[WARN]`,

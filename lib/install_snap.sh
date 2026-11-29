@@ -11,17 +11,13 @@ install_snap() {
 
     if ! command -v snap >/dev/null 2>&1; then
         log_warn "snap is unavailable; requested packages were skipped"
-        while IFS= read -r package || [[ -n "$package" ]]; do
-            [[ -n "$package" ]] && log_skip "Snap package skipped: $package"
-        done < "$entries_file"
+        skip_entries "Snap" "Snap package" "$entries_file" "snap is unavailable"
         return 0
     fi
 
     if ! snap list >/dev/null 2>&1; then
         log_warn "snapd is unavailable; requested packages were skipped"
-        while IFS= read -r package || [[ -n "$package" ]]; do
-            [[ -n "$package" ]] && log_skip "Snap package skipped: $package"
-        done < "$entries_file"
+        skip_entries "Snap" "Snap package" "$entries_file" "snapd is unavailable"
         return 0
     fi
 
@@ -30,6 +26,7 @@ install_snap() {
 
         if snap list "$package" >/dev/null 2>&1; then
             log_already "Snap package is already installed: $package"
+            recap_add ALREADY Snap "$package" "already installed"
             continue
         fi
 
@@ -41,14 +38,19 @@ install_snap() {
         if [[ "$has_classic" == 1 ]]; then
             if ! run_cmd snap install --classic "$package"; then
                 log_warn "Unable to install Snap package: $package"
+                recap_add FAILED Snap "$package" "snap install --classic failed (see log above)"
                 continue
             fi
         elif ! run_cmd snap install "$package"; then
             log_warn "Unable to install Snap package: $package"
+            recap_add FAILED Snap "$package" "snap install failed (see log above)"
             continue
         fi
         if [[ "$DRY_RUN" != 1 ]]; then
             log_ok "Installed Snap package: $package"
+            recap_add INSTALLED Snap "$package" "installed with snap"
+        else
+            recap_add PLANNED Snap "$package" "would be installed with snap"
         fi
     done < "$entries_file"
 }

@@ -76,20 +76,25 @@ install_apt() {
 
         if dpkg-query -W -f='${Status}' "$package" 2>/dev/null | grep -qx 'install ok installed'; then
             log_already "APT package is already installed: $package"
+            recap_add ALREADY APT "$package" "already installed"
             continue
         fi
 
         if ! _apt_run env DEBIAN_FRONTEND=noninteractive apt-get install -y "$package"; then
             if _apt_unavailable "$package"; then
                 log_warn "APT package has no installation candidate on this system; skipping: $package${repos_hint:+ (source repositories recorded in apt-repos.list: $repos_hint${add_hint})}"
+                recap_add SKIPPED APT "$package" "no installation candidate in the configured repositories"
                 continue
             fi
             log_error "APT installation failed for required package: $package"
+            recap_add FAILED APT "$package" "apt-get install failed; run aborted"
             return 1
         fi
         if [[ "$DRY_RUN" == 1 ]]; then
+            recap_add PLANNED APT "$package" "would be installed"
             continue
         fi
         log_ok "Installed APT package: $package"
+        recap_add INSTALLED APT "$package" "installed with apt-get"
     done < "$entries_file"
 }
