@@ -15,6 +15,19 @@ or installation input.
 | `snap.list` | Snap package names | Optional for installation; entries normalized, unique, and sorted |
 | `snap-classic.list` | Names in `snap.list` requiring classic confinement | Optional; every entry must also occur in `snap.list` |
 | `gnome-extensions.list` | GNOME Shell extension UUIDs | Optional for installation; entries normalized, unique, and sorted |
+| `apt-repos.list` | Third-party repository definitions | Optional; applied only with `--add-repos`; each entry has five valid `|`-separated fields |
+
+### Repository Definition
+
+A third-party APT repository recorded by discovery.
+
+| Field | Description | Validation |
+|---|---|---|
+| URI | Repository base URL | `http(s)://` with a restricted character set |
+| Suites / Components | Comma-separated suite and component names | Restricted character set; no whitespace |
+| Key type | `gpg` (binary) or `asc` (armored) | Must be one of the two |
+| Key | Base64-encoded public signing key | Must decode to a non-empty keyring |
+| State | Already configured, planned, added, skipped, or failed | A repository already defined by any other source file is never redefined |
 
 ### Manifest Entry
 
@@ -42,7 +55,9 @@ One invocation of `discover` or `install`.
 | Dry-run | Whether planned writes or system changes are only previewed |
 | Strict | Installation-only policy that returns non-zero after requested non-critical work is skipped or fails |
 | Verbose / no-color | Output detail and formatting preferences |
+| Add repos | Installation-only opt-in to configure `apt-repos.list` repositories |
 | Outcomes | Counts of completed, already-satisfied, skipped, warned, and failed items |
+| Recap | Per-item records of ecosystem, outcome, and reason, printed before the summary |
 | Result | Successful, degraded, or critically failed |
 
 ### Software Selection

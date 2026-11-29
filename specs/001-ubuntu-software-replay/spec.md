@@ -36,6 +36,11 @@ run; confirm no installed software state changed.
 3. **Given** an optional ecosystem tool is unavailable, **When** the user runs
    discovery, **Then** the utility reports a warning and creates an empty or
    header-only manifest for that ecosystem without changing installed software.
+4. **Given** manually selected packages come from third-party APT repositories
+   or are tied to the machine's hardware (kernel, bootloader, drivers), **When**
+   the user runs discovery, **Then** hardware-specific packages are excluded
+   unless `--include-base-packages` is used, and the third-party repositories
+   and their signing keys are recorded in `apt-repos.list`.
 
 ---
 
@@ -68,6 +73,14 @@ are reported, and a second run makes no redundant package changes.
 4. **Given** an optional ecosystem tool or supported desktop session is
    unavailable, **When** installation runs, **Then** the utility reports the
    limitation, continues other safe work, and includes it in the final summary.
+5. **Given** an APT manifest entry has no installation candidate on the target
+   system, **When** installation runs, **Then** the utility reports a warning
+   naming the recorded third-party repositories, skips that package, and
+   continues with the remaining packages.
+6. **Given** `apt-repos.list` records third-party repositories and the operator
+   supplies `--add-repos`, **When** installation runs, **Then** the utility
+   configures each repository and key not already configured before refreshing
+   APT metadata, and never changes repositories without that flag.
 
 ---
 
@@ -97,6 +110,13 @@ confirm each is reported and handled according to its severity.
    **When** the operation continues safely, **Then** the utility reports the
    affected item and reason, processes remaining safe items, and summarizes
    successes, skips, warnings, and failures.
+4. **Given** an installation run finishes (or aborts on a critical APT
+   failure), **When** the final output is shown, **Then** a recap lists every
+   requested item grouped as installed, planned, failed, skipped, or already
+   present, each with its ecosystem and the reason.
+5. **Given** a critical APT failure aborts the run, **When** the output is
+   shown, **Then** the recap is still printed and states that remaining items
+   were not attempted.
 
 ### Edge Cases
 
@@ -111,6 +131,10 @@ confirm each is reported and handled according to its severity.
 - The operator lacks required privileges for an APT or repository change.
 - A dry run encounters an operation that would otherwise write a manifest,
   add a remote, or change installed software.
+- A listed APT package has no installation candidate on the target system.
+- A third-party repository from `apt-repos.list` is already configured by
+  another source file, has a malformed entry, or has an undecodable key.
+- A repository has no readable signing key on the source machine.
 
 ## Requirements *(mandatory)*
 
@@ -131,9 +155,11 @@ confirm each is reported and handled according to its severity.
   system configuration.
 - **FR-005**: Discovery MUST create `apt.list`, `flatpak.list`, `snap.list`, and
   `gnome-extensions.list` as separate plain-text files, including an empty or
-  header-only file when an optional backend is unavailable.
+  header-only file when an optional backend is unavailable. It MUST also write
+  `apt-repos.list` (FR-020).
 - **FR-006**: The APT manifest MUST prioritize manually selected packages and
-  exclude Ubuntu base/core packages unless the user opts in. Entries MUST be
+  exclude Ubuntu base/core packages (and hardware-specific packages, FR-019)
+  unless the user opts in. Entries MUST be
   normalized, sorted, and deduplicated.
 - **FR-007**: When Flatpak is available, discovery MUST record installed
   application IDs. When Snap is available, it MUST record installed non-base
@@ -157,17 +183,20 @@ confirm each is reported and handled according to its severity.
   and MUST NOT reapply them unnecessarily on subsequent runs.
 - **FR-013**: Missing required tools, insufficient privileges for critical
   operations, unreadable or malformed required manifests, APT metadata update
-  failure, and required APT installation failure MUST produce an actionable
+  failure, and required APT installation failure (except a package with no
+  installation candidate, see FR-021) MUST produce an actionable
   error and a non-zero exit status. Critical failures MUST stop further
   processing immediately.
 - **FR-014**: Missing optional ecosystem tools and individual Flatpak, Snap, or
   extension failures MUST be reported prominently, MUST NOT fail silently, and
-  MUST NOT prevent safe processing of remaining items. By default, these
+  MUST NOT prevent safe processing of remaining items; an APT package with no
+  installation candidate is handled the same way (FR-021). By default, these
   degraded outcomes MUST be included in the final summary without aborting the
   run. An optional `--strict` flag MUST cause a non-zero final status when
   requested non-critical work is skipped or fails.
 - **FR-015**: The utility MUST report structured `INFO`, `OK`, `WARN`, and
-  `ERROR` statuses and provide an end-of-run summary of completed actions,
+  `ERROR` statuses (rendered as `[INFO]`, `[OK]`, `[WARN]`, `[ERR]`) and provide
+  a per-item recap (FR-023) and an end-of-run summary of completed actions,
   already-satisfied items, skips, and failures. `--verbose` MUST provide
   additional operational detail; `--no-color` MUST disable color formatting.
 - **FR-016**: Manifest readers MUST support blank lines and `#` comments,
@@ -179,13 +208,44 @@ confirm each is reported and handled according to its severity.
 - **FR-018**: The utility MUST run on standard Ubuntu Bash environments with
   Bash 4.3 or later and MUST NOT require Python, jq, or other additional
   runtime dependencies.
+- **FR-019**: Discovery MUST exclude kernel, bootloader, and driver packages
+  tied to the source machine's hardware (`linux-image-*`, `linux-headers-*`,
+  `linux-modules-*`, `linux-generic*`, `linux-tools-*`, `grub-*`,
+  `shim-signed`, `nvidia-*`, `libnvidia-*`) from `apt.list` unless
+  `--include-base-packages` is supplied.
+- **FR-020**: Discovery MUST write `apt-repos.list` describing the third-party
+  (non-Ubuntu/Debian) APT repositories that provide the discovered packages,
+  one repository per line with its URI, suites, components, and embedded
+  signing key. A repository without a readable signing key MUST be reported
+  and not recorded.
+- **FR-021**: If installing an APT package fails and the system reports no
+  installation candidate for it, installation MUST report a warning that names
+  the recorded repositories, skip the package, and continue; `--strict` MUST
+  then produce a non-zero final status. Any other APT installation failure
+  remains critical (FR-013).
+- **FR-022**: Installation MUST NOT add or change APT repositories or keys
+  unless `--add-repos` is supplied. With the flag, it MUST validate each
+  `apt-repos.list` entry, skip malformed entries with a warning, skip
+  repositories already configured (including by another source file), report
+  each repository with its key fingerprint, write only dedicated
+  `postershinstall-*` source and key files, and refresh APT metadata
+  afterwards unless `--skip-update` is supplied. Dry-run MUST preview these
+  changes without writing them.
+- **FR-023**: Every installation run MUST end with a recap that lists each
+  requested item with its ecosystem, outcome (installed/enabled, planned,
+  failed, skipped, or already present), and reason, before the summary counts.
+  The recap MUST also be shown when the run aborts on a critical failure, with
+  a statement that remaining items were not attempted.
 
 ### Key Entities *(include if data involved)*
 
 - **Software selection**: An installed package, application, Snap, or extension
   identified by its ecosystem and normalized name or identifier.
 - **Manifest set**: The separate ecosystem files representing selections to
-  capture or apply, including optional metadata such as Snap classic status.
+  capture or apply, including optional metadata such as Snap classic status and
+  third-party APT repository definitions.
+- **Repository definition**: A third-party APT repository (URI, suites,
+  components, embedded public signing key) needed to obtain some selections.
 - **Run result**: The status of one discovery or installation operation,
   including actions, skips, warnings, failures, and summary counts.
 
@@ -207,6 +267,12 @@ confirm each is reported and handled according to its severity.
   manifest or system changes are applied.
 - **SC-006**: Operators can identify completed, already-satisfied, skipped,
   and failed work from the final run summary without inspecting system logs.
+- **SC-007**: In tests, an unavailable APT package never aborts the run, and
+  every skipped, failed, or already-present item appears in the recap with a
+  reason.
+- **SC-008**: No APT repository or key is created or modified in any test run
+  unless `--add-repos` is supplied, and re-running with the flag creates no
+  duplicate source definitions.
 
 ## Assumptions
 
@@ -224,6 +290,11 @@ confirm each is reported and handled according to its severity.
 - Entries with internal whitespace are invalid identifiers and are skipped
   with a warning rather than being rewritten into potentially different names.
 - Dry-run discovery previews manifest contents but does not write files.
+- Third-party repository definitions are derived from the source machine's APT
+  source files; embedding the public signing key makes `apt-repos.list`
+  reproducible but means operators should review it before sharing it publicly.
+- Standalone `.deb` packages that are not provided by any APT repository cannot
+  be reproduced from the manifests and are reported as skipped.
 - The operator has network connectivity for repository refreshes and software
   sources, and has root or sudo privileges for critical system-level changes.
 - The required Bash version and absence of additional runtime dependencies are

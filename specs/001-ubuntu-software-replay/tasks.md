@@ -216,3 +216,11 @@ Complete T020 and T021 in order after the tests are in place.
 - [X] T023 Add timestamped execution and outcome logs for every system/configuration mutation, including APT update, Flathub remote-add, and GNOME D-Bus extension installation, per Constitution VI (contradicts; CRITICAL)
 - [X] T024 Ensure GNOME extension mutations run as the active desktop user; otherwise warn and skip, per plan: GNOME session decision (partial)
 
+## Phase 8: Post-delivery improvements (spec FR-019 to FR-023)
+
+- [X] T025 [US1] Exclude hardware-specific kernel, bootloader, and driver packages from `apt.list` unless `--include-base-packages` in `lib/discover_apt.sh` (FR-019)
+- [X] T026 [US1] Discover third-party repositories with embedded signing keys into `apt-repos.list` in `lib/apt_repos.sh`, `lib/discover_apt.sh`, and `lib/discover.sh` (FR-020)
+- [X] T027 [US2] Skip APT packages with no installation candidate with a warning naming recorded repositories in `lib/install_apt.sh` (FR-021)
+- [X] T028 [US2] Add opt-in `--add-repos` to `postershinstall`, `lib/install.sh`, and `lib/apt_repos.sh`: validate entries, skip existing repositories (including other source files), log key fingerprints, support dry-run (FR-022)
+- [X] T029 [US3] Add the per-item recap (`recap_add`, `skip_entries`, `log_recap`) in `lib/common.sh` and the installer modules, printed before the summary and on critical abort (FR-023)
+- [X] T030 Add tests for T025-T029 in `tests/test_discover.sh` and `tests/test_install_idempotency.sh`, and document them in `README.md`

@@ -9,10 +9,24 @@
 | `snap.list` | Snap package name |
 | `snap-classic.list` | Snap package names requiring classic confinement |
 | `gnome-extensions.list` | Installed GNOME extension UUID |
+| `apt-repos.list` | Third-party APT repository definition |
 
 The four core files are separate plain-text files. `snap-classic.list` is
-optional metadata. Third-party repository/key capture is outside this feature's
-manifest scope.
+optional metadata. `apt-repos.list` is optional and is applied only by
+`install --add-repos`.
+
+`apt-repos.list` entries contain no whitespace and have five `|`-separated
+fields: `uri|suites|components|gpg-or-asc|base64-key`, where suites and
+components are comma-separated and the key is the base64-encoded public keyring
+(`gpg` binary or `asc` armored). Only non-Ubuntu/Debian repositories providing
+discovered packages with a readable signing key are recorded. Installation
+validates every field before writing anything.
+
+`apt.list` excludes Essential and Priority `required`/`important` packages and
+hardware-specific kernel, bootloader, and driver packages (`linux-image-*`,
+`linux-headers-*`, `linux-modules-*`, `linux-generic*`, `linux-tools-*`,
+`grub-*`, `shim-signed`, `nvidia-*`, `libnvidia-*`) unless discovery was run
+with `--include-base-packages`.
 
 ## Parsing and Normalization
 

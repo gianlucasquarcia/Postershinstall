@@ -26,6 +26,32 @@ lookup as installed (incorrect for residual-config packages).
 `dpkg-query(1)` documents package status fields:
 <https://manpages.ubuntu.com/manpages/noble/man1/dpkg-query.1.html>.
 
+## Machine-specific packages, third-party repositories, and recap
+
+**Decision**: Discovery excludes kernel, bootloader, and driver packages by
+name pattern unless `--include-base-packages` is set. Discovery records the
+third-party repository (found via `apt-cache policy`) of each discovered
+package in `apt-repos.list`, embedding the public signing key found through the
+source's `Signed-By`. Installation treats a package with no installation
+candidate (checked with `apt-cache policy` after a failed install) as a
+non-critical skip. It configures repositories only with `--add-repos`, writing
+dedicated `postershinstall-*.sources` and key files, and never redefining a
+repository already configured by another source file. Every item outcome is
+recorded and printed as a recap.
+
+**Rationale**: Copying kernel, driver, and bootloader packages between machines
+is hardware-specific and risky. A missing third-party repository should not
+abort an entire run. Embedding the key keeps manifests self-contained without
+a hidden network fetch. Adding a second definition of an existing repository
+with a different `Signed-By` makes APT fail with a conflict, so existing
+definitions win. Explicit opt-in satisfies the constitution's no-hidden-magic
+rule.
+
+**Alternatives considered**: Auto-add repositories (trusts third-party code
+without consent); record only repository URLs (insufficient to reproduce keys);
+fetch keys from URLs at install time (extra network trust); treat all missing
+packages as critical (blocks cross-machine replay).
+
 ## Flatpak
 
 **Decision**: Enumerate application IDs only, excluding runtimes. If Flatpak

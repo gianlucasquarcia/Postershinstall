@@ -71,6 +71,19 @@ manifest:
 Expected: the first run applies available missing selections. The second run
 reports them as already satisfied and makes no redundant installations.
 
+Review the recap printed before the summary: each requested item appears as
+installed, planned, failed, skipped, or already present with a reason. To
+configure third-party repositories recorded in `apt-repos.list`, preview and
+then apply with:
+
+```bash
+./postershinstall install --manifest-dir "$MANIFEST_DIR" --add-repos --dry-run
+./postershinstall install --manifest-dir "$MANIFEST_DIR" --add-repos
+```
+
+Expected: repositories are added only with `--add-repos`, existing ones are
+skipped, and APT packages with no candidate are reported and skipped.
+
 ## 4. Verify Failure and Degraded Behavior
 
 Use the isolated command stubs in the test suite to simulate:
