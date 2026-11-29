@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+source "$SCRIPT_DIR/lib/apt_repos.sh"
+
 _apt_run() {
     if [[ "$EUID" -eq 0 ]]; then
         run_cmd "$@"
@@ -9,11 +11,26 @@ _apt_run() {
     fi
 }
 
+# True only when apt-cache confirms the package has no candidate in any configured repository.
+_apt_unavailable() {
+    local candidate=""
+
+    command -v apt-cache >/dev/null 2>&1 || return 1
+    candidate="$(apt-cache policy "$1" 2>/dev/null | awk '/Candidate:/ { print $2; exit }')" || return 1
+    [[ -z "$candidate" || "$candidate" == "(none)" ]]
+}
+
 install_apt() {
     local entries_file="$1"
     local skip_update="$2"
+    local repos_file="${3:-}"
     local package=""
     local has_entries=0
+    local repos_hint=""
+
+    if [[ -n "$repos_file" && -s "$repos_file" ]]; then
+        repos_hint="$(cut -d'|' -f1 "$repos_file" | paste -sd' ' -)"
+    fi
 
     [[ -s "$entries_file" ]] || return 0
 
@@ -37,6 +54,13 @@ install_apt() {
     done < "$entries_file"
     [[ "$has_entries" == 1 ]] || return 0
 
+    if [[ "${ADD_REPOS:-0}" == 1 ]]; then
+        install_apt_repos "$repos_file" || return 1
+        if [[ "$APT_REPOS_CHANGED" == 1 && "$skip_update" == 1 ]]; then
+            log_warn "APT repositories were added but --skip-update is set; new packages may be unavailable"
+        fi
+    fi
+
     if [[ "$skip_update" != 1 ]]; then
         if ! _apt_run apt-get update; then
             log_error "apt-get update failed; check network access and configured repositories"
@@ -53,6 +77,10 @@ install_apt() {
         fi
 
         if ! _apt_run env DEBIAN_FRONTEND=noninteractive apt-get install -y "$package"; then
+            if _apt_unavailable "$package"; then
+                log_warn "APT package has no installation candidate on this system; skipping: $package${repos_hint:+ (source repositories recorded in apt-repos.list: $repos_hint; use --add-repos to configure them)}"
+                continue
+            fi
             log_error "APT installation failed for required package: $package"
             return 1
         fi

@@ -38,10 +38,21 @@ case "$1" in
     install)
         [[ "${MOCK_APT_INSTALL_FAIL:-0}" == 0 ]] || exit 1
         pkg="${@: -1}"
+        [[ "$pkg" != "${MOCK_APT_MISSING:-}" ]] || exit 100
         printf '%s\n' "$pkg" >> "$APT_INSTALLED_FILE"
         ;;
     *) exit 2 ;;
 esac
+STUB
+
+cat > "$stub_dir/apt-cache" <<'STUB'
+#!/usr/bin/env bash
+set -euo pipefail
+if [[ "$2" == "${MOCK_APT_MISSING:-}" ]]; then
+    printf '%s:\n  Installed: (none)\n  Candidate: (none)\n' "$2"
+else
+    printf '%s:\n  Installed: (none)\n  Candidate: 1.0\n' "$2"
+fi
 STUB
 
 cat > "$stub_dir/dpkg-query" <<'STUB'
@@ -262,5 +273,31 @@ if MOCK_APT_INSTALL_FAIL=1 "$ROOT/postershinstall" install --manifest-dir "$crit
     exit 1
 fi
 grep -q 'APT installation failed' "$tmp_dir/install-error.log"
+
+unavailable_dir="$tmp_dir/unavailable"
+mkdir -p -- "$unavailable_dir"
+printf '%s\n' thirdparty after-thirdparty > "$unavailable_dir/apt.list"
+printf '%s\n' "https://download.docker.com/linux/ubuntu|resolute|stable|asc|$(printf 'fake-keyring' | base64 -w0)" > "$unavailable_dir/apt-repos.list"
+: > "$MOCK_LOG"
+MOCK_APT_MISSING=thirdparty "$ROOT/postershinstall" install --manifest-dir "$unavailable_dir" --skip-update --no-color 2>"$tmp_dir/unavailable.log"
+grep -q 'no installation candidate.*thirdparty.*download.docker.com' "$tmp_dir/unavailable.log"
+grep -qx 'after-thirdparty' "$APT_INSTALLED_FILE"
+if MOCK_APT_MISSING=thirdparty "$ROOT/postershinstall" install --manifest-dir "$unavailable_dir" --skip-update --strict --no-color 2>/dev/null; then
+    printf '%s\n' '--strict ignored an unavailable package' >&2
+    exit 1
+fi
+
+export APT_SOURCES_DIR="$tmp_dir/sources.list.d" APT_KEYRINGS_DIR="$tmp_dir/keyrings"
+"$ROOT/postershinstall" install --manifest-dir "$unavailable_dir" --skip-update --add-repos --dry-run --no-color >/dev/null 2>&1
+[[ ! -e "$APT_SOURCES_DIR" && ! -e "$APT_KEYRINGS_DIR" ]]
+MOCK_APT_MISSING=thirdparty "$ROOT/postershinstall" install --manifest-dir "$unavailable_dir" --skip-update --add-repos --no-color >/dev/null 2>&1
+grep -qx 'URIs: https://download.docker.com/linux/ubuntu' "$APT_SOURCES_DIR/postershinstall-download-docker-com-linux-ubuntu.sources"
+grep -qx "Signed-By: $APT_KEYRINGS_DIR/postershinstall-download-docker-com-linux-ubuntu.asc" "$APT_SOURCES_DIR/postershinstall-download-docker-com-linux-ubuntu.sources"
+[[ "$(cat "$APT_KEYRINGS_DIR/postershinstall-download-docker-com-linux-ubuntu.asc")" == fake-keyring ]]
+MOCK_APT_MISSING=thirdparty "$ROOT/postershinstall" install --manifest-dir "$unavailable_dir" --skip-update --add-repos --no-color >"$tmp_dir/repos-rerun.log" 2>&1
+grep -q 'APT repository is already configured' "$tmp_dir/repos-rerun.log"
+printf '%s\n' 'http://bad.example/x|suite|comp|gpg|!!!' > "$unavailable_dir/apt-repos.list"
+MOCK_APT_MISSING=thirdparty "$ROOT/postershinstall" install --manifest-dir "$unavailable_dir" --skip-update --add-repos --no-color >"$tmp_dir/repos-bad.log" 2>&1
+grep -q 'malformed APT repository' "$tmp_dir/repos-bad.log"
 
 printf 'installer idempotency tests passed\n'

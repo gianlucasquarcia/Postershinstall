@@ -60,6 +60,7 @@ install_run() {
         log_error "Unable to read required APT manifest: $manifest_dir/apt.list"
         return 1
     fi
+    _load_optional_manifest "$manifest_dir/apt-repos.list" "$temp_dir/apt-repos.list"
     _load_optional_manifest "$manifest_dir/flatpak.list" "$temp_dir/flatpak.list"
     _load_optional_manifest "$manifest_dir/snap.list" "$temp_dir/snap.list"
     _load_optional_manifest "$manifest_dir/snap-classic.list" "$temp_dir/snap-classic.list"
@@ -76,7 +77,7 @@ install_run() {
         fi
     done < "$temp_dir/snap-classic.list"
 
-    if ! install_apt "$temp_dir/apt.list" "$SKIP_UPDATE"; then
+    if ! install_apt "$temp_dir/apt.list" "$SKIP_UPDATE" "$temp_dir/apt-repos.list"; then
         log_summary
         _install_cleanup "$temp_dir"
         return 1

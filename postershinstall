@@ -11,7 +11,7 @@ Usage:
   postershinstall discover [--manifest-dir DIR] [--dry-run] [--verbose]
                            [--no-color] [--include-base-packages]
   postershinstall install  [--manifest-dir DIR] [--dry-run] [--verbose]
-                           [--no-color] [--skip-update] [--strict]
+                           [--no-color] [--skip-update] [--strict] [--add-repos]
   postershinstall help
   postershinstall version
 EOF
@@ -37,6 +37,7 @@ shift
 MANIFEST_DIR="./manifests/"
 SKIP_UPDATE=0
 INCLUDE_BASE_PACKAGES=0
+ADD_REPOS=0
 
 case "$SUBCOMMAND" in
     help)
@@ -89,6 +90,11 @@ while (($# > 0)); do
         --strict)
             [[ "$SUBCOMMAND" == install ]] || fail_usage "--strict is only valid for install"
             STRICT=1
+            shift
+            ;;
+        --add-repos)
+            [[ "$SUBCOMMAND" == install ]] || fail_usage "--add-repos is only valid for install"
+            ADD_REPOS=1
             shift
             ;;
         --help)

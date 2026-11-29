@@ -129,6 +129,7 @@ postershinstall <discover|install|help|version> [options]
 | `--no-color` | `discover`, `install` | Disable colored output. Output is currently plain text by default. |
 | `--include-base-packages` | `discover` | Include manually selected APT packages marked Essential or Priority `required`/`important`. |
 | `--skip-update` | `install` | Skip the APT metadata refresh before APT package work. |
+| `--add-repos` | `install` | Configure the repositories in `apt-repos.list` before `apt-get update`: writes `/etc/apt/sources.list.d/postershinstall-*.sources` and keys under `/etc/apt/keyrings/`, logs each repo with its key fingerprint, and skips already-configured ones. Use `--dry-run` to review first. Off by default. |
 | `--strict` | `install` | Return non-zero after processing if requested non-critical work was skipped or warned about. |
 
 Options are parsed as arguments, not evaluated as shell code. Quote paths that
@@ -146,7 +147,8 @@ Discovery writes these files:
 
 | File | Contents |
 |---|---|
-| `apt.list` | Installed manually selected APT packages, excluding packages identified as Essential or Priority `required`/`important` unless `--include-base-packages` is used. |
+| `apt.list` | Installed manually selected APT packages, excluding packages identified as Essential or Priority `required`/`important` unless `--include-base-packages` is used. Machine-specific kernel, bootloader and driver packages (`linux-image-*`, `linux-headers-*`, `linux-modules-*`, `linux-generic*`, `linux-tools-*`, `grub-*`, `shim-signed`, `nvidia-*`, `libnvidia-*`) are also excluded unless that flag is used. |
+| `apt-repos.list` | Third-party APT repositories (non-Ubuntu/Debian) that provide the discovered packages, one per line as `uri\|suites\|components\|gpg-or-asc\|base64-signing-key` (comma-separated lists). Repositories without a readable signing key are not recorded. It is applied only with `install --add-repos`. |
 | `flatpak.list` | Installed Flatpak application IDs (not runtimes). |
 | `snap.list` | Installed non-base Snap package names. |
 | `snap-classic.list` | Names in `snap.list` that require classic confinement. This is companion metadata. |
@@ -185,7 +187,11 @@ extension failures are warnings. By default, the utility continues with other
 safe work and summarizes the outcome. Use `--strict` to receive a non-zero
 result if any requested non-critical work was skipped or warned about.
 
-APT update and package installation failures are critical: they produce an
+APT update and package installation failures are critical, except that a package
+with no installation candidate on the target system (for example, one from a
+third-party repository that is not configured) is reported with a `[WARN]`,
+naming the repositories from `apt-repos.list` (use `--add-repos` to configure them), and skipped; `--strict` turns
+this into a non-zero exit. Other APT failures: they produce an
 actionable error and a non-zero exit status. Missing or unreadable required
 manifest input is also an error. Installation reads and normalizes manifests
 but does not rewrite them.

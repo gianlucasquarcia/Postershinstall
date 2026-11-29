@@ -18,7 +18,7 @@ cat > "$stub_dir/apt-mark" <<'STUB'
 set -euo pipefail
 printf 'apt-mark %s\n' "$*" >> "$MOCK_LOG"
 [[ "$*" == showmanual ]] || exit 2
-printf '%s\n' curl basepkg
+printf '%s\n' curl basepkg dockerpkg linux-image-6.8.0 nvidia-driver-580 grub-efi-amd64
 STUB
 
 cat > "$stub_dir/dpkg-query" <<'STUB'
@@ -40,6 +40,18 @@ case "$*" in
         exit 2
         ;;
 esac
+STUB
+
+cat > "$stub_dir/apt-cache" <<'STUB'
+#!/usr/bin/env bash
+set -euo pipefail
+[[ "$1" == policy ]] || exit 2
+if [[ "$2" == dockerpkg ]]; then
+    url=https://download.docker.com/linux/ubuntu
+else
+    url=http://it.archive.ubuntu.com/ubuntu
+fi
+printf '%s:\n  Installed: 1.0\n  Candidate: 1.0\n  Version table:\n *** 1.0 500\n        500 %s resolute/stable amd64 Packages\n        100 /var/lib/dpkg/status\n' "$2" "$url"
 STUB
 
 cat > "$stub_dir/flatpak" <<'STUB'
@@ -72,6 +84,12 @@ printf 'gnome-extensions %s\n' "$*" >> "$MOCK_LOG"
 printf '%s\n' zeta@example.org alpha@example.org
 STUB
 
+export APT_SOURCES_DIR="$tmp_dir/sources.list.d"
+mkdir -p -- "$APT_SOURCES_DIR"
+printf 'fake-keyring' > "$tmp_dir/docker.asc"
+printf 'Types: deb\nURIs: https://download.docker.com/linux/ubuntu\nSuites: resolute\nComponents: stable\nSigned-By: %s\n' \
+    "$tmp_dir/docker.asc" > "$APT_SOURCES_DIR/docker.sources"
+
 chmod +x "$stub_dir/"*
 export PATH="$stub_dir:$PATH"
 export XDG_CURRENT_DESKTOP=GNOME
@@ -91,6 +109,12 @@ cmp -s "$tmp_dir/gnome.first" "$manifest_dir/gnome-extensions.list"
 
 grep -qx 'curl' "$manifest_dir/apt.list"
 ! grep -qx 'basepkg' "$manifest_dir/apt.list"
+for hw in linux-image-6.8.0 nvidia-driver-580 grub-efi-amd64; do
+    ! grep -qx "$hw" "$manifest_dir/apt.list"
+done
+grep -qx 'dockerpkg' "$manifest_dir/apt.list"
+grep -qx "https://download.docker.com/linux/ubuntu|resolute|stable|asc|$(printf 'fake-keyring' | base64 -w0)" "$manifest_dir/apt-repos.list"
+! grep -q 'ubuntu.com' "$manifest_dir/apt-repos.list"
 grep -qx 'org.example.alpha' "$manifest_dir/flatpak.list"
 ! grep -qx 'core22' "$manifest_dir/snap.list"
 grep -qx 'classicapp' "$manifest_dir/snap-classic.list"
@@ -102,6 +126,7 @@ fi
 
 "$ROOT/postershinstall" discover --manifest-dir "$manifest_dir" --include-base-packages --no-color
 grep -qx 'basepkg' "$manifest_dir/apt.list"
+grep -qx 'nvidia-driver-580' "$manifest_dir/apt.list"
 
 export MOCK_FLATPAK_FAIL=1
 "$ROOT/postershinstall" discover --manifest-dir "$manifest_dir" --no-color 2>"$tmp_dir/optional.log"
