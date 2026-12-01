@@ -265,6 +265,7 @@ Run the isolated shell suites from the repository root:
 bash tests/test_discover.sh
 bash tests/test_install_idempotency.sh
 bash tests/test_manifests.sh
+bash tests/test_repository_audit.sh
 ```
 
 The tests use temporary directories and command stubs; they do not install

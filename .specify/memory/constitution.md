@@ -6,7 +6,7 @@ repository metadata format defined); V (packages with no installation candidate 
 non-critical; per-item recap required)
 Added sections: none (Manifest Contract and Operational Workflow expanded)
 Removed sections: none
-Deferred TODO: ratification date requires confirmation of the original adoption date
+Ratification date: the original adoption date is unknown.
 
 Identity amendment: Version change 1.1.0 -> 1.1.1 (project identity wording only)
 Modified: title and project-scope wording now identify Benchkit; principles and
@@ -92,4 +92,4 @@ or non-semantic wording changes. Code reviews and releases MUST check that affec
 scripts comply with these principles; any approved exception MUST be explicit and
 documented. Changes to implementation guidance do not supersede this constitution.
 
-**Version**: 1.1.1 | **Ratified**: TODO(RATIFICATION_DATE): original adoption date unknown | **Last Amended**: 2026-12-01
+**Version**: 1.1.1 | **Ratified**: Not recorded (original date unknown) | **Last Amended**: 2026-12-01
