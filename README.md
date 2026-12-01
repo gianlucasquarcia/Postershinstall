@@ -292,6 +292,8 @@ specs/001-ubuntu-software-replay/
 
 ## Spec Kit workflow
 
+[![GitHub Spec Kit workflow](https://img.shields.io/badge/workflow-GitHub%20Spec%20Kit-181717?logo=github&logoColor=white)](https://github.com/github/spec-kit)
+
 The Spec Kit workflow records the feature's intent and then checks that the
 implementation follows it:
 
