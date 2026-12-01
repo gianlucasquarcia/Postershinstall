@@ -6,8 +6,8 @@
 benchkit <discover|install|help|version> [options]
 ```
 
-The previous `postershinstall` command remains available as a compatibility
-launcher for the same operations.
+The original implementation briefly provided a second compatibility entry
+point; the current contract supports only `benchkit`.
 
 `help` and `version` provide usage and release information. Invalid commands,
 unknown options, or missing option values produce an actionable error and a
@@ -48,8 +48,7 @@ spaces are accepted as path values when quoted by the invoking shell.
 - Without `--add-repos`, installation never adds or changes APT repositories or
   keys. With it, each valid entry of `apt-repos.list` is written to
   `benchkit-*.sources` and a matching key file, unless the repository is
-  already configured (including by an existing `postershinstall-*` file or
-  another source file); existing files are preserved, malformed entries are
+  already configured under any source filename; existing files are preserved, malformed entries are
   skipped with a warning, and each repository is logged with its key fingerprint.
 - Missing optional tools, unsupported GNOME sessions, and individual
   non-critical item failures are reported and summarized. Default mode

@@ -6,7 +6,7 @@
 
 **Status**: Draft
 
-**Input**: User description: "Postershinstall captures software selections from an Ubuntu system into ecosystem manifests and replays them on another Ubuntu system."
+**Input**: User description: "Benchkit captures software selections from an Ubuntu system into ecosystem manifests and replays them on another Ubuntu system."
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -228,7 +228,7 @@ confirm each is reported and handled according to its severity.
   `apt-repos.list` entry, skip malformed entries with a warning, skip
   repositories already configured (including by another source file), report
   each repository with its key fingerprint, write only dedicated `benchkit-*`
-  source and key files, preserve existing `postershinstall-*` files, and refresh
+  source and key files, preserve existing project-prefixed files, and refresh
   APT metadata afterwards unless `--skip-update` is supplied. Dry-run MUST
   preview these changes without writing them.
 - **FR-023**: Every installation run MUST end with a recap that lists each

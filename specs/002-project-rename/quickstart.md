@@ -1,44 +1,40 @@
 # Quickstart: Validate the Benchkit Rename
 
-This guide validates the new canonical command and the Postershinstall compatibility command. Run it from a clean project checkout after implementation.
+This guide records the rename validation. The former compatibility entry point was exercised at that stage; current workflows use only the canonical command.
 
 ## Prerequisites
 
 - A supported Ubuntu environment with the project's existing Bash requirements.
-- A checkout containing `benchkit`, `postershinstall`, `lib/`, and `tests/`.
+- A checkout containing `benchkit`, `lib/`, and `tests/`.
 - No build or package installation step is required.
 
-## Validate Both Entrypoints
+## Validate the Canonical Entrypoint
 
 ```bash
 ./benchkit help
 ./benchkit version
-./postershinstall help
-./postershinstall version
 ```
 
 Expected results:
 
-- Both commands expose the same operations and options.
+- The command exposes the supported operations and options.
 - Help and version output present Benchkit as the current project name.
-- Both commands exit successfully for valid help/version requests.
+- Both requests exit successfully.
 
 ## Run the Existing Test Suite
 
 ```bash
-for cli in "$PWD/benchkit" "$PWD/postershinstall"; do
-  CLI_PATH="$cli" bash tests/test_discover.sh
-  CLI_PATH="$cli" bash tests/test_install_idempotency.sh
-done
+bash tests/test_discover.sh
+bash tests/test_install_idempotency.sh
 bash tests/test_manifests.sh
 ```
 
 Expected results:
 
 - All test scripts pass.
-- Every discovery and installation regression scenario passes with both command names selected.
+- Every discovery and installation regression scenario passes through the canonical command.
 - Manifest contents and locations remain unchanged.
-- Repository tests prove old-prefix APT files are not duplicated or modified.
+- Repository tests prove existing APT files are not duplicated or modified.
 
 ## Validate Safe Discovery Preview
 
@@ -56,9 +52,9 @@ Expected results:
 Use the test fixtures to verify that:
 
 1. An existing manifest with an old generated-by comment remains readable and byte-for-byte unchanged.
-2. A user-selected manifest path containing `postershinstall` remains usable.
-3. A repository already configured under a `postershinstall-` source filename is recognized by Benchkit and does not receive a duplicate source or key file.
-4. Newly created project-managed APT files start with `benchkit-`, while old-prefix files are neither renamed nor deleted.
+2. A user-selected manifest path remains usable.
+3. A repository already configured under a previous project-specific source filename is recognized by URI and does not receive a duplicate source or key file.
+4. Newly created project-managed APT files start with `benchkit-`, while existing files are neither renamed nor deleted.
 
 See [the CLI and naming contract](contracts/cli.md) and [the data model](data-model.md) for the compatibility invariants.
 
@@ -67,6 +63,6 @@ See [the CLI and naming contract](contracts/cli.md) and [the data model](data-mo
 Confirm that the `Migration and compatibility` section in `README.md` states all four facts:
 
 1. `./benchkit` is the canonical command.
-2. `./postershinstall` remains available as a compatibility command.
+2. A compatibility entry point existed at the time of the rename.
 3. Existing manifest paths and contents are not moved or rewritten automatically.
-4. Existing `postershinstall-` APT files remain recognized and are not renamed or duplicated.
+4. Existing project-managed APT files remain recognized and are not renamed or duplicated.

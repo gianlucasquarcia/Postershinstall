@@ -80,21 +80,16 @@ Running the entire program as root can prevent extension changes when the
 active desktop session belongs to another user; those operations will be
 skipped with a warning.
 
-## Migration and compatibility
+## Migration
 
-Use `./benchkit` for new commands. The previous `./postershinstall` command
-remains available as a compatibility launcher with the same operations,
-options, results, and exit statuses.
+Use `./benchkit` for all commands. Existing manifest paths and contents are
+not moved or rewritten automatically. You can keep manifests in a user-selected
+directory such as `$HOME/benchkit-manifests`.
 
-Existing manifest paths and contents are not moved or rewritten automatically.
-You can continue to use a directory such as
-`$HOME/postershinstall-manifests`; new examples use
-`$HOME/benchkit-manifests`.
-
-Existing APT source and key files beginning with `postershinstall-` remain
-intact and are recognized to prevent duplicate repository configuration. New
-files use the `benchkit-` prefix. Neither the local checkout directory nor the
-hosting repository name needs to change.
+Existing APT source and key files are not changed automatically. Duplicate
+checks use repository URIs across enabled source files, independent of their
+filenames. New project files use the `benchkit-` prefix. Neither the local
+checkout directory nor the hosting repository name needs to change.
 
 ## Quick start
 
@@ -267,10 +262,8 @@ testing.
 Run the isolated shell suites from the repository root:
 
 ```bash
-for cli in "$PWD/benchkit" "$PWD/postershinstall"; do
-  CLI_PATH="$cli" bash tests/test_discover.sh
-  CLI_PATH="$cli" bash tests/test_install_idempotency.sh
-done
+bash tests/test_discover.sh
+bash tests/test_install_idempotency.sh
 bash tests/test_manifests.sh
 ```
 
@@ -283,7 +276,6 @@ GNOME session-user checks, optional failures, and critical APT failures.
 
 ```text
 benchkit                    canonical CLI entrypoint
-postershinstall             compatibility launcher
 lib/
   common.sh                 logging, counters, command and dry-run helpers
   manifests.sh              manifest normalization and atomic writing

@@ -8,13 +8,7 @@ The canonical invocation is:
 benchkit <discover|install|help|version> [options]
 ```
 
-The compatibility invocation is:
-
-```text
-postershinstall <discover|install|help|version> [options]
-```
-
-Both entrypoints MUST support the same operations, options, behavior, and exit statuses. The compatibility entrypoint delegates to the canonical implementation. Current help and version text identify Benchkit as the current project name.
+At the time of the rename, a compatibility invocation delegated to the canonical implementation with the same operations, options, behavior, and exit statuses. That secondary entry point was removed by the subsequent identity cleanup. Current help and version text identify Benchkit as the project name.
 
 The regression suite MUST run each existing command/option scenario through both entrypoints and assert matching functional results and exit statuses.
 
@@ -32,14 +26,14 @@ Existing validation, error reporting, operation semantics, and exit status behav
 ## Manifest Compatibility
 
 - Existing manifest file names, formats, default directory, and contents are unchanged.
-- Existing user-selected manifest paths, including paths with `postershinstall` in their name, continue to work.
+- Existing user-selected manifest paths, including paths that contained the former command name, continue to work.
 - New generated manifest comments identify Benchkit.
 - Existing generated-by comments are accepted as comments and are not rewritten.
 
 ## APT Filename Compatibility
 
 - New source filenames use `benchkit-<existing-slug>.sources`; matching key filenames use either `benchkit-<existing-slug>.gpg` or `benchkit-<existing-slug>.asc`.
-- Existing `postershinstall-` source and key files remain intact.
-- Existing old-prefix and new-prefix files are both recognized as project-managed when checking for duplicate repository definitions.
+- Existing source and key files using the previous project-specific prefix remain intact.
+- Existing files are checked by repository URI when avoiding duplicate definitions, independent of their filename.
 - The repository URI remains the identity used to avoid adding an already-configured repository.
 - No old file is automatically renamed, copied, or deleted.

@@ -11,15 +11,15 @@ for mocked discovery, parser, idempotency, dry-run, and failure tests.
 **Organization**: Tasks are grouped by user story so each feature increment
 can be implemented and validated independently after the shared foundation.
 
-**Historical paths**: This task list records the original implementation;
-references to the `postershinstall` executable describe its historical
-canonical path, now retained as a compatibility launcher.
+**Historical paths**: This task list records the original implementation.
+References to the original CLI path describe its historical canonical path;
+the compatibility launcher was later removed.
 
 ## Phase 1: Setup
 
 **Purpose**: Create the single-project Bash CLI layout from `plan.md`.
 
-- [X] T001 Create the executable skeleton at `postershinstall` and the `lib/` and `tests/` directories
+- [X] T001 Create the executable skeleton at `benchkit` and the `lib/` and `tests/` directories
 
 ---
 
@@ -31,7 +31,7 @@ argument handling required by all user stories.
 - [X] T002 [P] Add manifest parsing and canonicalization cases in `tests/test_manifests.sh`
 - [X] T003 [P] Implement strict mode, timestamped logging, color controls, and dry-run command wrapper in `lib/common.sh`
 - [X] T004 Implement manifest readers and atomic canonical writers in `lib/manifests.sh`; follow `data-model.md` constraints for `Manifest Set.Directory`, `Manifest Set.apt.list`, `Manifest Set.flatpak.list`, `Manifest Set.snap.list`, `Manifest Set.snap-classic.list`, `Manifest Set.gnome-extensions.list`, `Manifest Entry.Ecosystem`, `Manifest Entry.Identifier`, and `Manifest Entry.Classic confinement`
-- [X] T005 [P] Implement subcommand/option parsing, help/version output, and dispatch in `postershinstall`; follow `data-model.md` fields `Run.Mode`, `Run.Manifest directory`, `Run.Dry-run`, `Run.Strict`, and `Run.Verbose / no-color`
+- [X] T005 [P] Implement subcommand/option parsing, help/version output, and dispatch in `benchkit`; follow `data-model.md` fields `Run.Mode`, `Run.Manifest directory`, `Run.Dry-run`, `Run.Strict`, and `Run.Verbose / no-color`
 
 **Checkpoint**: Shared parsing, logging, path validation, and manifest contracts
 are ready for story-specific modules.
@@ -58,7 +58,7 @@ run, and that no stubbed installation/update command was invoked.
 - [X] T008 [P] [US1] Implement Flatpak application discovery and unavailable-tool warnings in `lib/discover_flatpak.sh`
 - [X] T009 [P] [US1] Implement Snap discovery, base-snap filtering, and classic-confinement capture in `lib/discover_snap.sh`; follow `data-model.md` field `Manifest Entry.Classic confinement`
 - [X] T010 [P] [US1] Implement installed GNOME extension UUID discovery and unavailable-session warnings in `lib/discover_gnome.sh`
-- [X] T011 [US1] Implement ordered discovery orchestration and four-manifest output in `lib/discover.sh`, then connect it to `postershinstall`
+- [X] T011 [US1] Implement ordered discovery orchestration and four-manifest output in `lib/discover.sh`, then connect it to `benchkit`
 
 **Checkpoint**: User Story 1 is independently usable; a repeat discovery run
 produces byte-identical manifests and causes no software mutation.
@@ -87,7 +87,7 @@ continues.
 - [X] T014 [P] [US2] Implement Flatpak remote readiness, installed-state checks, and warned per-app installation failures in `lib/install_flatpak.sh`
 - [X] T015 [P] [US2] Implement Snap daemon availability, installed-state checks, and classic-aware installation in `lib/install_snap.sh`
 - [X] T016 [P] [US2] Implement GNOME session checks, UUID remote installation with Shell confirmation, and extension enabling in `lib/install_gnome.sh`
-- [X] T017 [US2] Implement installation orchestration in APT/Flatpak/Snap/GNOME order, required `apt.list` handling, optional-manifest skips, and safe continuation in `lib/install.sh`, then connect it to `postershinstall`
+- [X] T017 [US2] Implement installation orchestration in APT/Flatpak/Snap/GNOME order, required `apt.list` handling, optional-manifest skips, and safe continuation in `lib/install.sh`, then connect it to `benchkit`
 
 **Checkpoint**: User Story 2 is independently testable using manifest fixtures;
 it does not require User Story 1 to have run on the target machine.
@@ -111,7 +111,7 @@ operation is identified, and the final counts reflect the observed run.
 ### Implementation for User Story 3
 
 - [X] T020 [US3] Implement run outcome counters and summary formatting in `lib/common.sh`; follow `data-model.md` fields `Run.Outcomes` and `Run.Result`
-- [X] T021 [US3] Wire dry-run previews, outcome recording, final summaries, and `--strict` exit behavior through `lib/discover.sh`, `lib/install.sh`, and `postershinstall`; follow `data-model.md` fields `Run.Mode`, `Run.Manifest directory`, `Run.Dry-run`, `Run.Strict`, and `Run.Verbose / no-color`
+- [X] T021 [US3] Wire dry-run previews, outcome recording, final summaries, and `--strict` exit behavior through `lib/discover.sh`, `lib/install.sh`, and `benchkit`; follow `data-model.md` fields `Run.Mode`, `Run.Manifest directory`, `Run.Dry-run`, `Run.Strict`, and `Run.Verbose / no-color`
 
 **Checkpoint**: Discovery and installation provide consistent preview and
 summary behavior, including when a run is degraded but not critically failed.
@@ -225,6 +225,6 @@ Complete T020 and T021 in order after the tests are in place.
 - [X] T025 [US1] Exclude hardware-specific kernel, bootloader, and driver packages from `apt.list` unless `--include-base-packages` in `lib/discover_apt.sh` (FR-019)
 - [X] T026 [US1] Discover third-party repositories with embedded signing keys into `apt-repos.list` in `lib/apt_repos.sh`, `lib/discover_apt.sh`, and `lib/discover.sh` (FR-020)
 - [X] T027 [US2] Skip APT packages with no installation candidate with a warning naming recorded repositories in `lib/install_apt.sh` (FR-021)
-- [X] T028 [US2] Add opt-in `--add-repos` to `postershinstall`, `lib/install.sh`, and `lib/apt_repos.sh`: validate entries, skip existing repositories (including other source files), log key fingerprints, support dry-run (FR-022)
+- [X] T028 [US2] Add opt-in `--add-repos` to the canonical CLI, `lib/install.sh`, and `lib/apt_repos.sh`: validate entries, skip existing repositories (including other source files), log key fingerprints, support dry-run (FR-022)
 - [X] T029 [US3] Add the per-item recap (`recap_add`, `skip_entries`, `log_recap`) in `lib/common.sh` and the installer modules, printed before the summary and on critical abort (FR-023)
 - [X] T030 Add tests for T025-T029 in `tests/test_discover.sh` and `tests/test_install_idempotency.sh`, and document them in `README.md`

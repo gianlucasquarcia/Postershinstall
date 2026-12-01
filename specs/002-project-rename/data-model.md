@@ -8,7 +8,7 @@ This rename introduces no persisted application data, manifest schema, or databa
 |---|---|
 | Canonical display name | `Benchkit` |
 | Canonical command | `benchkit` |
-| Previous command name | `postershinstall` |
+| Previous command name | Former command name, omitted from current source |
 | Previous-name behavior | Compatibility launcher with the same supported command behavior and exit status |
 | Current user-facing documentation | Uses Benchkit as the current project name; retains the old name only for compatibility or historical context |
 
@@ -17,7 +17,7 @@ This rename introduces no persisted application data, manifest schema, or databa
 | Attribute | Value / rule |
 |---|---|
 | Canonical path | Repository-root `benchkit` |
-| Compatibility path | Repository-root `postershinstall` |
+| Compatibility path | Former repository-root launcher, removed by the subsequent cleanup |
 | Supported operations | `discover`, `install`, `help`, and `version` |
 | Arguments and options | Unchanged from the existing CLI contract |
 | Output and exit behavior | Existing semantics preserved; project identity in current help/version text is Benchkit |
@@ -41,9 +41,9 @@ No migration or schema transition is required.
 | Attribute | Value / rule |
 |---|---|
 | New source/key prefix | Exact filename prefix `benchkit-` |
-| Existing source/key prefix | `postershinstall-` |
+| Existing source/key prefix | Previous project-specific filename prefix |
 | Repository identity | URI remains the duplicate-detection key |
-| Existing old-prefix files | Preserved and considered when avoiding duplicate configuration |
+| Existing old-prefix files | Preserved; duplicate detection is based on repository URI |
 | Automatic rename or deletion | Not allowed |
 | Temporary directory template | `benchkit-repo.XXXXXX` under `${TMPDIR:-/tmp}` |
 
@@ -51,8 +51,8 @@ No migration or schema transition is required.
 
 Every retained old-name reference belongs to one of these categories:
 
-1. **Compatibility**: the legacy command path and recognition of old APT artifacts.
-2. **Historical**: prior design records describing the original implementation.
+1. **Compatibility**: the command path and APT filename recognition that existed at this rename stage.
+2. **Historical**: prior design records describing names and behavior from the original implementation.
 3. **User data**: an existing manifest comment or user-selected directory name.
 
 Current product descriptions, command instructions, and newly generated artifacts use Benchkit.

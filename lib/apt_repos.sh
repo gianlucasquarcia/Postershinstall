@@ -9,12 +9,10 @@ set -euo pipefail
 
 # Print "uri<TAB>suites<TAB>components<TAB>signed-by-path" for every enabled deb source.
 _apt_source_definitions() {
-    local exclude_own="${1:-0}"
     local file=""
 
     for file in "$APT_SOURCES_DIR"/*.sources "$APT_SOURCES_DIR"/*.list; do
         [[ -f "$file" && -r "$file" ]] || continue
-        [[ "$exclude_own" == 1 && "${file##*/}" == benchkit-* ]] && continue
         case "$file" in
             *.sources)
                 awk '
@@ -100,7 +98,7 @@ _apt_repo_defined_elsewhere() {
 
     while IFS=$'\t' read -r uri rest; do
         [[ "${uri%/}" == "$wanted" ]] && return 0
-    done < <(_apt_source_definitions 1)
+    done < <(_apt_source_definitions)
     return 1
 }
 
@@ -127,11 +125,6 @@ install_apt_repos() {
         key_path="$APT_KEYRINGS_DIR/benchkit-$slug.$ext"
         source_path="$APT_SOURCES_DIR/benchkit-$slug.sources"
 
-        if _apt_repo_defined_elsewhere "$uri"; then
-            log_already "APT repository is already configured by another source file: $uri"
-            continue
-        fi
-
         tmp_dir="$(mktemp -d "${TMPDIR:-/tmp}/benchkit-repo.XXXXXX")"
         if ! printf '%s' "$key" | base64 -d > "$tmp_dir/key" 2>/dev/null || [[ ! -s "$tmp_dir/key" ]]; then
             rm -f -- "$tmp_dir/key"; rmdir -- "$tmp_dir"
@@ -144,6 +137,12 @@ install_apt_repos() {
         if [[ -f "$key_path" && -f "$source_path" ]] &&
             cmp -s -- "$tmp_dir/key" "$key_path" && cmp -s -- "$tmp_dir/source" "$source_path"; then
             log_already "APT repository is already configured: $uri"
+            rm -f -- "$tmp_dir/key" "$tmp_dir/source"; rmdir -- "$tmp_dir"
+            continue
+        fi
+
+        if _apt_repo_defined_elsewhere "$uri"; then
+            log_already "APT repository is already configured by an enabled source file: $uri"
             rm -f -- "$tmp_dir/key" "$tmp_dir/source"; rmdir -- "$tmp_dir"
             continue
         fi

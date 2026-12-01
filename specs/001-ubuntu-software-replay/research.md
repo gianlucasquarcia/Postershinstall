@@ -36,8 +36,8 @@ source's `Signed-By`. Installation treats a package with no installation
 candidate (checked with `apt-cache policy` after a failed install) as a
 non-critical skip. It configures repositories only with `--add-repos`, writing
 dedicated `benchkit-*.sources` and key files while preserving existing
-`postershinstall-*` files, and never redefining a repository already configured
-by another source file. Every item outcome is
+existing system files, and never redefining a repository already configured
+under any source filename. Every item outcome is
 recorded and printed as a recap.
 
 **Rationale**: Copying kernel, driver, and bootloader packages between machines

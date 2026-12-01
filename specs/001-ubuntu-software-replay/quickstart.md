@@ -7,14 +7,12 @@ software.
 ## Prerequisites
 
 - Ubuntu LTS and Bash 4.3 or later.
-- A checkout containing the `benchkit` executable, the `postershinstall`
-  compatibility launcher, and `tests/`.
+- A checkout containing the `benchkit` executable and `tests/`.
 - For live APT installation, network access and root or sudo privileges.
 - Flatpak, Snap, or GNOME support is optional; unavailable backends should be
   reported and skipped.
 
-- The canonical command is `./benchkit`; `./postershinstall` remains available
-  for existing scripts and workflows.
+- The canonical and sole supported command is `./benchkit`.
 - GNOME extension installation requires an interactive, compatible GNOME Shell
   session; Shell may ask the user to confirm each remote extension.
 

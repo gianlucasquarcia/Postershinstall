@@ -6,7 +6,7 @@
 
 ## Summary
 
-Make Benchkit the canonical project and command name while retaining `postershinstall` as a compatibility launcher. Update user-facing and design documentation, generated artifact names, test expectations, and the project-specific APT source/key prefix. Preserve command behavior, manifest formats and locations, existing user files, direct-from-checkout use, and current runtime requirements. No build or packaging system is present or needed.
+Make Benchkit the canonical project and command name. At the time of this rename plan, a former entry point was retained as a compatibility launcher; a later cleanup removed that surface. Update user-facing and design documentation, generated artifact names, test expectations, and the project-specific APT source/key prefix. Preserve command behavior, manifest formats and locations, existing user files, direct-from-checkout use, and current runtime requirements. No build or packaging system is present or needed.
 
 ## Technical Context
 
@@ -64,7 +64,7 @@ specs/002-project-rename/
 
 ```text
 benchkit                   # Canonical CLI entrypoint
-postershinstall            # Compatibility launcher
+# Former compatibility launcher; removed by the subsequent identity cleanup
 README.md
 lib/
   common.sh
