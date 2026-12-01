@@ -51,7 +51,7 @@ install_run() {
         return 1
     fi
 
-    if ! temp_dir="$(mktemp -d "${TMPDIR:-/tmp}/postershinstall-install.XXXXXX")"; then
+    if ! temp_dir="$(mktemp -d "${TMPDIR:-/tmp}/benchkit-install.XXXXXX")"; then
         log_error "Unable to create temporary installation workspace"
         return 1
     fi

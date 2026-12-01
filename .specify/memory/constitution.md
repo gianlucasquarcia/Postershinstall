@@ -7,8 +7,12 @@ non-critical; per-item recap required)
 Added sections: none (Manifest Contract and Operational Workflow expanded)
 Removed sections: none
 Deferred TODO: ratification date requires confirmation of the original adoption date
+
+Identity amendment: Version change 1.1.0 -> 1.1.1 (project identity wording only)
+Modified: title and project-scope wording now identify Benchkit; principles and
+operational requirements are unchanged
 -->
-# Postershinstall Constitution
+# Benchkit Constitution
 
 ## Core Principles
 
@@ -79,7 +83,7 @@ the recap MUST list every requested item with the reason for its outcome.
 
 ## Governance
 
-This constitution governs all Postershinstall scripts and changes to their behavior.
+This constitution governs all Benchkit scripts and changes to their behavior.
 Amendments MUST be proposed with their rationale, reviewed and approved by project
 maintainers, and reflected in this document. The constitution version MUST follow
 semantic versioning: MAJOR for incompatible governance changes or removals, MINOR
@@ -88,4 +92,4 @@ or non-semantic wording changes. Code reviews and releases MUST check that affec
 scripts comply with these principles; any approved exception MUST be explicit and
 documented. Changes to implementation guidance do not supersede this constitution.
 
-**Version**: 1.1.0 | **Ratified**: TODO(RATIFICATION_DATE): original adoption date unknown | **Last Amended**: 2026-11-29
+**Version**: 1.1.1 | **Ratified**: TODO(RATIFICATION_DATE): original adoption date unknown | **Last Amended**: 2026-12-01

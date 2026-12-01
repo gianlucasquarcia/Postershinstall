@@ -3,8 +3,11 @@
 ## Invocation
 
 ```text
-postershinstall <discover|install|help|version> [options]
+benchkit <discover|install|help|version> [options]
 ```
+
+The previous `postershinstall` command remains available as a compatibility
+launcher for the same operations.
 
 `help` and `version` provide usage and release information. Invalid commands,
 unknown options, or missing option values produce an actionable error and a
@@ -44,9 +47,10 @@ spaces are accepted as path values when quoted by the invoking shell.
   critical.
 - Without `--add-repos`, installation never adds or changes APT repositories or
   keys. With it, each valid entry of `apt-repos.list` is written to
-  `postershinstall-*.sources` and a matching key file, unless the repository is
-  already configured (including by another source file); malformed entries are
-  skipped with a warning; each repository is logged with its key fingerprint.
+  `benchkit-*.sources` and a matching key file, unless the repository is
+  already configured (including by an existing `postershinstall-*` file or
+  another source file); existing files are preserved, malformed entries are
+  skipped with a warning, and each repository is logged with its key fingerprint.
 - Missing optional tools, unsupported GNOME sessions, and individual
   non-critical item failures are reported and summarized. Default mode
   continues safe work; `--strict` returns non-zero for requested work that was

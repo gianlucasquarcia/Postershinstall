@@ -227,10 +227,10 @@ confirm each is reported and handled according to its severity.
   unless `--add-repos` is supplied. With the flag, it MUST validate each
   `apt-repos.list` entry, skip malformed entries with a warning, skip
   repositories already configured (including by another source file), report
-  each repository with its key fingerprint, write only dedicated
-  `postershinstall-*` source and key files, and refresh APT metadata
-  afterwards unless `--skip-update` is supplied. Dry-run MUST preview these
-  changes without writing them.
+  each repository with its key fingerprint, write only dedicated `benchkit-*`
+  source and key files, preserve existing `postershinstall-*` files, and refresh
+  APT metadata afterwards unless `--skip-update` is supplied. Dry-run MUST
+  preview these changes without writing them.
 - **FR-023**: Every installation run MUST end with a recap that lists each
   requested item with its ecosystem, outcome (installed/enabled, planned,
   failed, skipped, or already present), and reason, before the summary counts.

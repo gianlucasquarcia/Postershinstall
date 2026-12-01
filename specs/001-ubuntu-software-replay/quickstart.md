@@ -7,10 +7,14 @@ software.
 ## Prerequisites
 
 - Ubuntu LTS and Bash 4.3 or later.
-- A checkout containing the `postershinstall` executable and `tests/`.
+- A checkout containing the `benchkit` executable, the `postershinstall`
+  compatibility launcher, and `tests/`.
 - For live APT installation, network access and root or sudo privileges.
 - Flatpak, Snap, or GNOME support is optional; unavailable backends should be
   reported and skipped.
+
+- The canonical command is `./benchkit`; `./postershinstall` remains available
+  for existing scripts and workflows.
 - GNOME extension installation requires an interactive, compatible GNOME Shell
   session; Shell may ask the user to confirm each remote extension.
 
@@ -34,14 +38,14 @@ Create a temporary destination and preview discovery before writing:
 
 ```bash
 MANIFEST_DIR="$(mktemp -d)"
-./postershinstall discover --manifest-dir "$MANIFEST_DIR" --dry-run --verbose
+./benchkit discover --manifest-dir "$MANIFEST_DIR" --dry-run --verbose
 ```
 
 Expected: the preview lists planned manifest contents and performs no writes.
 Run discovery without `--dry-run` to create the manifests:
 
 ```bash
-./postershinstall discover --manifest-dir "$MANIFEST_DIR"
+./benchkit discover --manifest-dir "$MANIFEST_DIR"
 for file in apt.list flatpak.list snap.list gnome-extensions.list; do
   test -f "$MANIFEST_DIR/$file"
 done
@@ -56,7 +60,7 @@ manifest.
 Preview first:
 
 ```bash
-./postershinstall install --manifest-dir "$MANIFEST_DIR" --dry-run --verbose
+./benchkit install --manifest-dir "$MANIFEST_DIR" --dry-run --verbose
 ```
 
 Expected: planned changes and already-satisfied items are shown; no system or
@@ -64,8 +68,8 @@ manifest files are changed. Only in a disposable Ubuntu environment, apply the
 manifest:
 
 ```bash
-./postershinstall install --manifest-dir "$MANIFEST_DIR"
-./postershinstall install --manifest-dir "$MANIFEST_DIR"
+./benchkit install --manifest-dir "$MANIFEST_DIR"
+./benchkit install --manifest-dir "$MANIFEST_DIR"
 ```
 
 Expected: the first run applies available missing selections. The second run
@@ -77,8 +81,8 @@ configure third-party repositories recorded in `apt-repos.list`, preview and
 then apply with:
 
 ```bash
-./postershinstall install --manifest-dir "$MANIFEST_DIR" --add-repos --dry-run
-./postershinstall install --manifest-dir "$MANIFEST_DIR" --add-repos
+./benchkit install --manifest-dir "$MANIFEST_DIR" --add-repos --dry-run
+./benchkit install --manifest-dir "$MANIFEST_DIR" --add-repos
 ```
 
 Expected: repositories are added only with `--add-repos`, existing ones are

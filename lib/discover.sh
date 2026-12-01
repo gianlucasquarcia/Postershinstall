@@ -16,7 +16,7 @@ discover_run() {
         return 1
     fi
 
-    if ! temp_dir="$(mktemp -d "${TMPDIR:-/tmp}/postershinstall-discover.XXXXXX")"; then
+    if ! temp_dir="$(mktemp -d "${TMPDIR:-/tmp}/benchkit-discover.XXXXXX")"; then
         log_error "Unable to create temporary discovery workspace"
         return 1
     fi
