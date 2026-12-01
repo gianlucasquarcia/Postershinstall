@@ -2,9 +2,9 @@
 
 ## Decision: Keep one canonical command and a legacy launcher
 
-**Decision**: Use `benchkit` as the canonical command and keep `postershinstall` as a compatibility launcher that delegates to the canonical command.
+**Decision**: Use `benchkit` as the canonical command. At the time of the rename, a former entry point was kept as a compatibility launcher that delegated to the canonical command; a subsequent cleanup removed it.
 
-**Rationale**: The specification requires the new name for all current operations while preserving existing scripts and user workflows. Keeping a thin launcher avoids maintaining two command implementations and makes behavior and exit status consistent.
+**Rationale**: The rename specification required the new name for current operations while preserving existing scripts and user workflows. A thin launcher avoided maintaining two command implementations and kept behavior and exit status consistent during that transition.
 
 **Alternatives considered**:
 
@@ -39,7 +39,7 @@
 
 **Decision**: Update the constitution title and the project-scope wording to Benchkit. Treat the identity-only wording amendment as a PATCH version change under the constitution's existing versioning rule.
 
-**Rationale**: The constitution currently names Postershinstall in its title and scope statement. Leaving those as current identity would conflict with the rename; none of its operational principles need to change.
+**Rationale**: The constitution's former title and scope wording needed to identify Benchkit after the rename; none of its operational principles needed to change.
 
 **Alternatives considered**:
 

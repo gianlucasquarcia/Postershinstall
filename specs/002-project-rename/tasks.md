@@ -4,7 +4,7 @@
 
 **Prerequisites**: `plan.md`, `spec.md`, `research.md`, `data-model.md`, `contracts/cli.md`, `quickstart.md`
 
-**Tests**: Test work is included because FR-009 explicitly requires coverage for both command names, preserved manifests, and old-prefix APT configuration.
+**Tests**: Test work is included because FR-009 explicitly requires coverage for the canonical and then-available compatibility entry points, preserved manifests, and existing project-prefixed APT configuration.
 
 **Organization**: Tasks are grouped by the three prioritized user stories in `spec.md`. Test changes precede their implementation tasks.
 
@@ -52,19 +52,19 @@ No foundational changes are required. The existing entrypoint, libraries, and sh
 
 ---
 
-## Phase 4: User Story 2 - Continue Existing Postershinstall Workflows (Priority: P1)
+## Phase 4: User Story 2 - Continue Existing User Workflows (Priority: P1)
 
 **Goal**: Keep existing command invocations, manifests, and APT configuration working while creating new APT files under the Benchkit prefix.
 
-**Independent Test**: Run the same supported operation through `benchkit` and `postershinstall`; verify matching results and exit statuses, unchanged existing manifest content, and no duplicate APT source when an old-prefix file exists.
+**Independent Test**: Run the same supported operation through the canonical and then-available compatibility entry points; verify matching results and exit statuses, unchanged existing manifest content, and no duplicate APT source when an existing project-prefixed file exists.
 
 ### Tests for User Story 2
 
-- [X] T007 [P] [US2] Make CLI invocations selectable through `CLI_PATH` in `tests/test_install_idempotency.sh` and add failing checks for legacy behavior/status, unchanged manifests, an existing `postershinstall-` APT source, and newly created `benchkit-` filenames; cover the cited `data-model.md` fields `Project Identity.Previous-name behavior`, `Manifest Set.Existing file paths`, `Manifest Set.Existing entry format and contents`, `Manifest Set.Existing user-selected directory`, `Manifest Set.Existing old-brand comment`, and `Project-Managed APT Artifacts.Existing old-prefix files`.
+- [X] T007 [P] [US2] Make CLI invocations selectable through `CLI_PATH` in `tests/test_install_idempotency.sh` and add failing checks for then-available compatibility behavior/status, unchanged manifests, an existing source file with the previous project-specific prefix, and newly created `benchkit-` filenames; cover the cited `data-model.md` fields `Project Identity.Previous-name behavior`, `Manifest Set.Existing file paths`, `Manifest Set.Existing entry format and contents`, `Manifest Set.Existing user-selected directory`, `Manifest Set.Existing old-brand comment`, and `Project-Managed APT Artifacts.Existing old-prefix files`.
 
 ### Implementation for User Story 2
 
-- [X] T008 [P] [US2] Replace the existing CLI implementation at `postershinstall` with a compatibility launcher that uses `set -euo pipefail`, safely quotes its path and `"$@"`, and delegates to `benchkit` with the same exit status, following `data-model.md` fields `CLI Entrypoint.Compatibility path`, `Project Identity.Previous command name`, and `Project Identity.Previous-name behavior` and Principle II in `.specify/memory/constitution.md`.
+- [X] T008 [P] [US2] Replace the original root CLI implementation with a compatibility launcher that used `set -euo pipefail`, safely quoted its path and `"$@"`, and delegated to `benchkit` with the same exit status; the launcher was removed by the subsequent identity cleanup, following `data-model.md` fields `CLI Entrypoint.Compatibility path`, `Project Identity.Previous command name`, and `Project Identity.Previous-name behavior` and Principle II in `.specify/memory/constitution.md`.
 - [X] T009 [P] [US2] Write APT source/key files with the exact `benchkit-` prefix, recognize both old and new prefixes for duplicate detection, and rename the repository temporary-directory template to `benchkit-repo.XXXXXX` in `lib/apt_repos.sh`; preserve existing files and use repository URI identity per `data-model.md` fields `Project-Managed APT Artifacts.New source/key prefix`, `Project-Managed APT Artifacts.Existing source/key prefix`, `Project-Managed APT Artifacts.Repository identity`, `Project-Managed APT Artifacts.Existing old-prefix files`, `Project-Managed APT Artifacts.Automatic rename or deletion`, and `Project-Managed APT Artifacts.Temporary directory template`.
 - [X] T010 [US2] Run the compatibility and APT idempotency tests in `tests/test_install_idempotency.sh`; confirm both command names have equivalent results and old-prefix files are neither duplicated nor modified.
 
@@ -93,7 +93,7 @@ No foundational changes are required. The existing entrypoint, libraries, and sh
 
 **Purpose**: Validate that the complete rename preserves behavior and has no unexplained old-name references.
 
-- [X] T015 Run `tests/test_discover.sh` and `tests/test_install_idempotency.sh` once each with `CLI_PATH` set to the absolute path of `benchkit` and again with it set to `postershinstall`; run `bash tests/test_manifests.sh` once, then audit old-name references across `README.md`, `lib/`, `tests/`, `.specify/memory/constitution.md`, `specs/`, and existing `manifests/`, classifying every retained reference as compatibility, historical, or user data.
+- [X] T015 Run `tests/test_discover.sh` and `tests/test_install_idempotency.sh` once each with `CLI_PATH` set to the canonical command and again with it set to the then-available compatibility entry point; run `bash tests/test_manifests.sh` once, then audit previous-name references across `README.md`, `lib/`, `tests/`, `.specify/memory/constitution.md`, `specs/`, and existing `manifests/`, classifying retained references as compatibility, historical, or user data.
 
 ---
 
@@ -146,7 +146,7 @@ Task: T005 Update current usage and examples in README.md
 ### User Story 2
 
 ```text
-Task: T008 Add the compatibility launcher in postershinstall
+Task: T008 Record the temporary compatibility launcher
 Task: T009 Update APT naming and old-prefix recognition in lib/apt_repos.sh
 ```
 
@@ -188,5 +188,5 @@ Task: T013 Update prior CLI contract, quickstart, and task documents under specs
 
 ## Phase 7: Convergence
 
-- [X] T016 Add byte-for-byte preservation coverage for all six manifest files, including old-brand comments and a user-selected path containing `postershinstall`, through both entrypoints in `tests/test_install_idempotency.sh`; per FR-005, SC-002, and FR-009 (partial).
-- [X] T017 Snapshot and compare the contents of existing `postershinstall-` APT source and key files after duplicate detection in `tests/test_install_idempotency.sh`; per FR-007 and US2/AC3 (partial).
+- [X] T016 Add byte-for-byte preservation coverage for all six manifest files, including former-brand comments and a user-selected path containing the previous project name, through the then-available entry points in `tests/test_install_idempotency.sh`; per FR-005, SC-002, and FR-009 (partial).
+- [X] T017 Snapshot and compare the contents of existing project-prefixed APT source and key files after duplicate detection in `tests/test_install_idempotency.sh`; per FR-007 and US2/AC3 (partial).

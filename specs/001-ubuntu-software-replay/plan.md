@@ -42,8 +42,8 @@ metadata; `apt-repos.list` carries third-party repository definitions
 (`uri|suites|components|gpg-or-asc|base64-key`). Manifest writes use temporary
 files and atomic replacement. Repository files written by `--add-repos` go to
 `/etc/apt/sources.list.d/benchkit-*.sources` and
-`/etc/apt/keyrings/benchkit-*`. Existing `postershinstall-*` files remain
-recognized and are not rewritten.
+`/etc/apt/keyrings/benchkit-*`. Existing system files remain untouched, and
+duplicate detection uses repository URI regardless of source filename.
 
 **Testing**: Standalone shell tests under `tests/`, with temporary manifest
 directories and stubbed commands placed first on `PATH`; integration scenarios
@@ -121,7 +121,7 @@ specs/001-ubuntu-software-replay/
 
 ```text
 benchkit
-postershinstall                 # Compatibility launcher
+# A compatibility launcher existed during the original rename transition
 lib/
 ├── common.sh
 ├── manifests.sh
@@ -145,8 +145,8 @@ tests/
 
 **Structure Decision**: Use the user's proposed single-project modular Bash
 layout. `benchkit` parses `discover`, `install`, `help`, and `version` and
-dispatches into shared and ecosystem-specific modules; `postershinstall`
-delegates to the canonical entrypoint for compatibility. The default
+dispatches into shared and ecosystem-specific modules through the canonical
+entrypoint. The default
 `manifests/` directory is created/used at runtime; machine-specific discovered
 lists are data, not implementation source.
 
