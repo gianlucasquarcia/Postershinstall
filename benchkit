@@ -1,0 +1,132 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+source "$SCRIPT_DIR/lib/common.sh"
+source "$SCRIPT_DIR/lib/manifests.sh"
+
+usage() {
+    cat <<'EOF'
+Usage:
+  benchkit discover [--manifest-dir DIR] [--dry-run] [--verbose]
+                    [--no-color] [--include-base-packages]
+  benchkit install  [--manifest-dir DIR] [--dry-run] [--verbose]
+                    [--no-color] [--skip-update] [--strict] [--add-repos]
+  benchkit help
+  benchkit version
+EOF
+}
+
+fail_usage() {
+    log_error "$1"
+    usage >&2
+    exit 2
+}
+
+version() {
+    printf 'Benchkit version 0.1.0\n'
+}
+
+if (($# == 0)); then
+    usage
+    exit 0
+fi
+
+SUBCOMMAND="$1"
+shift
+MANIFEST_DIR="./manifests/"
+SKIP_UPDATE=0
+INCLUDE_BASE_PACKAGES=0
+ADD_REPOS=0
+
+case "$SUBCOMMAND" in
+    help)
+        (($# == 0)) || fail_usage "help does not accept additional arguments"
+        usage
+        exit 0
+        ;;
+    version)
+        (($# == 0)) || fail_usage "version does not accept additional arguments"
+        version
+        exit 0
+        ;;
+    discover|install)
+        ;;
+    *)
+        fail_usage "Unknown subcommand: $SUBCOMMAND"
+        ;;
+esac
+
+while (($# > 0)); do
+    case "$1" in
+        --manifest-dir)
+            (($# >= 2)) || fail_usage "--manifest-dir requires a path"
+            [[ -n "$2" ]] || fail_usage "--manifest-dir cannot be empty"
+            MANIFEST_DIR="$2"
+            shift 2
+            ;;
+        --dry-run)
+            DRY_RUN=1
+            shift
+            ;;
+        --verbose)
+            VERBOSE=1
+            shift
+            ;;
+        --no-color)
+            NO_COLOR=1
+            shift
+            ;;
+        --include-base-packages)
+            [[ "$SUBCOMMAND" == discover ]] || fail_usage "--include-base-packages is only valid for discover"
+            INCLUDE_BASE_PACKAGES=1
+            shift
+            ;;
+        --skip-update)
+            [[ "$SUBCOMMAND" == install ]] || fail_usage "--skip-update is only valid for install"
+            SKIP_UPDATE=1
+            shift
+            ;;
+        --strict)
+            [[ "$SUBCOMMAND" == install ]] || fail_usage "--strict is only valid for install"
+            STRICT=1
+            shift
+            ;;
+        --add-repos)
+            [[ "$SUBCOMMAND" == install ]] || fail_usage "--add-repos is only valid for install"
+            ADD_REPOS=1
+            shift
+            ;;
+        --help)
+            usage
+            exit 0
+            ;;
+        *)
+            fail_usage "Unknown option for $SUBCOMMAND: $1"
+            ;;
+    esac
+done
+
+if [[ -f "$SCRIPT_DIR/lib/discover.sh" ]]; then
+    source "$SCRIPT_DIR/lib/discover.sh"
+fi
+if [[ -f "$SCRIPT_DIR/lib/install.sh" ]]; then
+    source "$SCRIPT_DIR/lib/install.sh"
+fi
+
+case "$SUBCOMMAND" in
+    discover)
+        declare -F discover_run >/dev/null || {
+            log_error "Discovery module is unavailable"
+            exit 2
+        }
+        discover_run "$MANIFEST_DIR"
+        ;;
+    install)
+        declare -F install_run >/dev/null || {
+            log_error "Installation module is unavailable"
+            exit 2
+        }
+        install_run "$MANIFEST_DIR"
+        ;;
+esac

@@ -11,6 +11,10 @@ for mocked discovery, parser, idempotency, dry-run, and failure tests.
 **Organization**: Tasks are grouped by user story so each feature increment
 can be implemented and validated independently after the shared foundation.
 
+**Historical paths**: This task list records the original implementation;
+references to the `postershinstall` executable describe its historical
+canonical path, now retained as a compatibility launcher.
+
 ## Phase 1: Setup
 
 **Purpose**: Create the single-project Bash CLI layout from `plan.md`.

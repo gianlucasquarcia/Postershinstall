@@ -20,7 +20,7 @@ discover_apt_repos() {
     local urls_file=""
 
     command -v apt-cache >/dev/null 2>&1 || return 0
-    urls_file="$(mktemp "${TMPDIR:-/tmp}/postershinstall-apt-urls.XXXXXX")"
+    urls_file="$(mktemp "${TMPDIR:-/tmp}/benchkit-apt-urls.XXXXXX")"
     _apt_origin_urls "$packages_file" | LC_ALL=C sort -u > "$urls_file"
     _apt_repo_entries "$urls_file"
     rm -f -- "$urls_file"
@@ -61,7 +61,7 @@ discover_apt() {
         return 1
     fi
 
-    manual_file="$(mktemp "${TMPDIR:-/tmp}/postershinstall-apt-manual.XXXXXX")"
+    manual_file="$(mktemp "${TMPDIR:-/tmp}/benchkit-apt-manual.XXXXXX")"
     if ! apt-mark showmanual > "$manual_file"; then
         rm -f -- "$manual_file"
         log_error "apt-mark showmanual failed"

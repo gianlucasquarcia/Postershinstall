@@ -1,4 +1,4 @@
-# Postershinstall
+# Benchkit
 
 ![Bash 4.3+](https://img.shields.io/badge/Bash-4.3%2B-4EAA25?logo=gnubash&logoColor=white)
 ![Ubuntu LTS](https://img.shields.io/badge/Ubuntu-LTS-E95420?logo=ubuntu&logoColor=white)
@@ -7,7 +7,7 @@
 ![Snap](https://img.shields.io/badge/Apps-Snap-82BEA0?logo=snapcraft&logoColor=white)
 ![GNOME Shell](https://img.shields.io/badge/Desktop-GNOME-4A86CF?logo=gnome&logoColor=white)
 
-Postershinstall is a modular Bash utility for capturing software selections from
+Benchkit is a modular Bash utility for capturing software selections from
 an Ubuntu host and replaying them on another host. It discovers manually
 selected APT packages, Flatpak applications, Snap packages, and GNOME Shell
 extension UUIDs into plain-text manifests, then installs or enables missing
@@ -43,10 +43,10 @@ The scripts also use standard Ubuntu utilities such as `awk`, `grep`, `sort`,
 
 ### Optional backends
 
-- **Flatpak**: the `flatpak` CLI. Postershinstall does not install Flatpak when
+- **Flatpak**: the `flatpak` CLI. Benchkit does not install Flatpak when
   it is missing. If applications need to be installed and the user Flathub
-  remote is absent, Postershinstall adds that remote.
-- **Snap**: the `snap` CLI and a reachable `snapd` service. Postershinstall
+  remote is absent, Benchkit adds that remote.
+- **Snap**: the `snap` CLI and a reachable `snapd` service. Benchkit
   does not install `snapd` when it is missing.
 - **GNOME Extensions**: `gnome-extensions`, `gdbus`, an active GNOME Shell
   session, and the session D-Bus environment. Extension changes are performed
@@ -58,13 +58,13 @@ they are not automatically bootstrapped.
 
 ## Set up from a checkout
 
-Run Postershinstall from the project checkout. No package installation step is
+Run Benchkit from the project checkout. No package installation step is
 required. If the executable bit was not preserved by your checkout or file
 transfer, make the entrypoint executable:
 
 ```bash
-chmod +x ./postershinstall
-./postershinstall help
+chmod +x ./benchkit
+./benchkit help
 ```
 
 For APT installation while running as your regular user, make sure
@@ -80,19 +80,35 @@ Running the entire program as root can prevent extension changes when the
 active desktop session belongs to another user; those operations will be
 skipped with a warning.
 
+## Migration and compatibility
+
+Use `./benchkit` for new commands. The previous `./postershinstall` command
+remains available as a compatibility launcher with the same operations,
+options, results, and exit statuses.
+
+Existing manifest paths and contents are not moved or rewritten automatically.
+You can continue to use a directory such as
+`$HOME/postershinstall-manifests`; new examples use
+`$HOME/benchkit-manifests`.
+
+Existing APT source and key files beginning with `postershinstall-` remain
+intact and are recognized to prevent duplicate repository configuration. New
+files use the `benchkit-` prefix. Neither the local checkout directory nor the
+hosting repository name needs to change.
+
 ## Quick start
 
 Capture selections into the default `./manifests/` directory:
 
 ```bash
-./postershinstall discover
+./benchkit discover
 ```
 
 Preview what installation would do, then apply it:
 
 ```bash
-./postershinstall install --dry-run --verbose
-./postershinstall install
+./benchkit install --dry-run --verbose
+./benchkit install
 ```
 
 The install command requires an existing manifest directory with a readable
@@ -101,10 +117,10 @@ The install command requires an existing manifest directory with a readable
 To keep manifests elsewhere, pass the same directory to both commands:
 
 ```bash
-MANIFEST_DIR="$HOME/postershinstall-manifests"
-./postershinstall discover --manifest-dir "$MANIFEST_DIR"
-./postershinstall install --manifest-dir "$MANIFEST_DIR" --dry-run
-./postershinstall install --manifest-dir "$MANIFEST_DIR"
+MANIFEST_DIR="$HOME/benchkit-manifests"
+./benchkit discover --manifest-dir "$MANIFEST_DIR"
+./benchkit install --manifest-dir "$MANIFEST_DIR" --dry-run
+./benchkit install --manifest-dir "$MANIFEST_DIR"
 ```
 
 For a disposable machine or VM, run installation a second time to confirm
@@ -114,7 +130,7 @@ than installed again.
 ## Command reference
 
 ```text
-postershinstall <discover|install|help|version> [options]
+benchkit <discover|install|help|version> [options]
 ```
 
 | Command or option | Applies to | Description |
@@ -129,14 +145,14 @@ postershinstall <discover|install|help|version> [options]
 | `--no-color` | `discover`, `install` | Disable colored output. Output is currently plain text by default. |
 | `--include-base-packages` | `discover` | Include manually selected APT packages marked Essential or Priority `required`/`important`. |
 | `--skip-update` | `install` | Skip the APT metadata refresh before APT package work. |
-| `--add-repos` | `install` | Configure the repositories in `apt-repos.list` before `apt-get update`: writes `/etc/apt/sources.list.d/postershinstall-*.sources` and keys under `/etc/apt/keyrings/`, logs each repo with its key fingerprint, and skips already-configured ones. Use `--dry-run` to review first. Off by default. |
+| `--add-repos` | `install` | Configure the repositories in `apt-repos.list` before `apt-get update`: writes `/etc/apt/sources.list.d/benchkit-*.sources` and matching keys under `/etc/apt/keyrings/`, logs each repo with its key fingerprint, and skips already-configured ones. Use `--dry-run` to review first. Off by default. |
 | `--strict` | `install` | Return non-zero after processing if requested non-critical work was skipped or warned about. |
 
 Options are parsed as arguments, not evaluated as shell code. Quote paths that
 contain spaces:
 
 ```bash
-./postershinstall discover --manifest-dir "$HOME/my software manifests"
+./benchkit discover --manifest-dir "$HOME/my software manifests"
 ```
 
 Unknown commands, invalid options, or missing option values are errors.
@@ -162,7 +178,7 @@ changing the host produces the same manifest contents.
 Use `--dry-run` to preview the files and their entries without writing them:
 
 ```bash
-./postershinstall discover --manifest-dir "$HOME/postershinstall-manifests" --dry-run
+./benchkit discover --manifest-dir "$HOME/benchkit-manifests" --dry-run
 ```
 
 ## Installation behavior
@@ -222,7 +238,7 @@ are treated as empty selections.
 Example:
 
 ```text
-# Generated by Postershinstall; edit as needed.
+# Generated by Benchkit; edit as needed.
 curl
 git
 vlc
@@ -251,9 +267,11 @@ testing.
 Run the isolated shell suites from the repository root:
 
 ```bash
+for cli in "$PWD/benchkit" "$PWD/postershinstall"; do
+  CLI_PATH="$cli" bash tests/test_discover.sh
+  CLI_PATH="$cli" bash tests/test_install_idempotency.sh
+done
 bash tests/test_manifests.sh
-bash tests/test_discover.sh
-bash tests/test_install_idempotency.sh
 ```
 
 The tests use temporary directories and command stubs; they do not install
@@ -264,7 +282,8 @@ GNOME session-user checks, optional failures, and critical APT failures.
 ## Project layout
 
 ```text
-postershinstall             CLI entrypoint
+benchkit                    canonical CLI entrypoint
+postershinstall             compatibility launcher
 lib/
   common.sh                 logging, counters, command and dry-run helpers
   manifests.sh              manifest normalization and atomic writing

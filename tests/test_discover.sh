@@ -2,6 +2,7 @@
 set -euo pipefail
 
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+CLI_PATH="${CLI_PATH:-$ROOT/benchkit}"
 tmp_dir="$(mktemp -d)"
 stub_dir="$tmp_dir/bin"
 manifest_dir="$tmp_dir/output manifests"
@@ -12,6 +13,15 @@ cleanup() {
     rm -r -- "$tmp_dir"
 }
 trap cleanup EXIT
+
+[[ -x "$CLI_PATH" ]] || {
+    printf 'CLI is not executable: %s\n' "$CLI_PATH" >&2
+    exit 1
+}
+help_output="$("$CLI_PATH" help)"
+grep -q 'benchkit discover' <<<"$help_output"
+version_output="$("$CLI_PATH" version)"
+grep -q '^Benchkit version ' <<<"$version_output"
 
 cat > "$stub_dir/apt-mark" <<'STUB'
 #!/usr/bin/env bash
@@ -94,13 +104,13 @@ chmod +x "$stub_dir/"*
 export PATH="$stub_dir:$PATH"
 export XDG_CURRENT_DESKTOP=GNOME
 
-"$ROOT/postershinstall" discover --manifest-dir "$manifest_dir" --no-color
+"$CLI_PATH" discover --manifest-dir "$manifest_dir" --no-color
 cp "$manifest_dir/apt.list" "$tmp_dir/apt.first"
 cp "$manifest_dir/flatpak.list" "$tmp_dir/flatpak.first"
 cp "$manifest_dir/snap.list" "$tmp_dir/snap.first"
 cp "$manifest_dir/snap-classic.list" "$tmp_dir/classic.first"
 cp "$manifest_dir/gnome-extensions.list" "$tmp_dir/gnome.first"
-"$ROOT/postershinstall" discover --manifest-dir "$manifest_dir" --no-color
+"$CLI_PATH" discover --manifest-dir "$manifest_dir" --no-color
 cmp -s "$tmp_dir/apt.first" "$manifest_dir/apt.list"
 cmp -s "$tmp_dir/flatpak.first" "$manifest_dir/flatpak.list"
 cmp -s "$tmp_dir/snap.first" "$manifest_dir/snap.list"
@@ -124,17 +134,17 @@ if grep -Eq 'apt-get (install|update)|flatpak (install|remote-add)|snap install|
     exit 1
 fi
 
-"$ROOT/postershinstall" discover --manifest-dir "$manifest_dir" --include-base-packages --no-color
+"$CLI_PATH" discover --manifest-dir "$manifest_dir" --include-base-packages --no-color
 grep -qx 'basepkg' "$manifest_dir/apt.list"
 grep -qx 'nvidia-driver-580' "$manifest_dir/apt.list"
 
 export MOCK_FLATPAK_FAIL=1
-"$ROOT/postershinstall" discover --manifest-dir "$manifest_dir" --no-color 2>"$tmp_dir/optional.log"
+"$CLI_PATH" discover --manifest-dir "$manifest_dir" --no-color 2>"$tmp_dir/optional.log"
 grep -q 'flatpak' "$tmp_dir/optional.log"
 [[ "$(grep -vc '^#' "$manifest_dir/flatpak.list")" -eq 0 ]]
 
 dry_manifest_dir="$tmp_dir/dry-run manifests"
-"$ROOT/postershinstall" discover --manifest-dir "$dry_manifest_dir" --dry-run --no-color >"$tmp_dir/dry-run.log" 2>&1
+"$CLI_PATH" discover --manifest-dir "$dry_manifest_dir" --dry-run --no-color >"$tmp_dir/dry-run.log" 2>&1
 [[ ! -e "$dry_manifest_dir" ]]
 grep -q '\[DRY-RUN\] Would write manifest:' "$tmp_dir/dry-run.log"
 grep -q '\[DRY-RUN\].*curl' "$tmp_dir/dry-run.log"

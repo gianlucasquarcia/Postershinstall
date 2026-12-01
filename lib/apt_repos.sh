@@ -14,7 +14,7 @@ _apt_source_definitions() {
 
     for file in "$APT_SOURCES_DIR"/*.sources "$APT_SOURCES_DIR"/*.list; do
         [[ -f "$file" && -r "$file" ]] || continue
-        [[ "$exclude_own" == 1 && "${file##*/}" == postershinstall-* ]] && continue
+        [[ "$exclude_own" == 1 && "${file##*/}" == benchkit-* ]] && continue
         case "$file" in
             *.sources)
                 awk '
@@ -124,15 +124,15 @@ install_apt_repos() {
         fi
 
         slug="$(printf '%s' "${uri#*://}" | tr -c 'A-Za-z0-9\n' '-' | sed 's/-*$//')"
-        key_path="$APT_KEYRINGS_DIR/postershinstall-$slug.$ext"
-        source_path="$APT_SOURCES_DIR/postershinstall-$slug.sources"
+        key_path="$APT_KEYRINGS_DIR/benchkit-$slug.$ext"
+        source_path="$APT_SOURCES_DIR/benchkit-$slug.sources"
 
         if _apt_repo_defined_elsewhere "$uri"; then
             log_already "APT repository is already configured by another source file: $uri"
             continue
         fi
 
-        tmp_dir="$(mktemp -d "${TMPDIR:-/tmp}/postershinstall-repo.XXXXXX")"
+        tmp_dir="$(mktemp -d "${TMPDIR:-/tmp}/benchkit-repo.XXXXXX")"
         if ! printf '%s' "$key" | base64 -d > "$tmp_dir/key" 2>/dev/null || [[ ! -s "$tmp_dir/key" ]]; then
             rm -f -- "$tmp_dir/key"; rmdir -- "$tmp_dir"
             log_warn "Skipping APT repository with an undecodable signing key: $uri"

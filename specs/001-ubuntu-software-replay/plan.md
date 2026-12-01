@@ -41,8 +41,9 @@ selected manifest directory; `snap-classic.list` carries Snap confinement
 metadata; `apt-repos.list` carries third-party repository definitions
 (`uri|suites|components|gpg-or-asc|base64-key`). Manifest writes use temporary
 files and atomic replacement. Repository files written by `--add-repos` go to
-`/etc/apt/sources.list.d/postershinstall-*.sources` and
-`/etc/apt/keyrings/postershinstall-*`.
+`/etc/apt/sources.list.d/benchkit-*.sources` and
+`/etc/apt/keyrings/benchkit-*`. Existing `postershinstall-*` files remain
+recognized and are not rewritten.
 
 **Testing**: Standalone shell tests under `tests/`, with temporary manifest
 directories and stubbed commands placed first on `PATH`; integration scenarios
@@ -119,7 +120,8 @@ specs/001-ubuntu-software-replay/
 ### Source Code (repository root)
 
 ```text
-postershinstall
+benchkit
+postershinstall                 # Compatibility launcher
 lib/
 ├── common.sh
 ├── manifests.sh
@@ -142,8 +144,9 @@ tests/
 ```
 
 **Structure Decision**: Use the user's proposed single-project modular Bash
-layout. `postershinstall` parses `discover`, `install`, `help`, and `version`
-and dispatches into shared and ecosystem-specific modules. The default
+layout. `benchkit` parses `discover`, `install`, `help`, and `version` and
+dispatches into shared and ecosystem-specific modules; `postershinstall`
+delegates to the canonical entrypoint for compatibility. The default
 `manifests/` directory is created/used at runtime; machine-specific discovered
 lists are data, not implementation source.
 
